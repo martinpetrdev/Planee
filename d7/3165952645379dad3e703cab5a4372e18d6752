@@ -1,0 +1,37 @@
+shared/mobile-ui/src/android/components/base/FlexContainer.tsx
+  h_e494102df73193 1-30
+shared/mobile-ui/src/android/modifiers/size.ts
+  h_e494102df73193 1-19
+shared/mobile-ui/src/android/index.ts
+  h_e494102df73193 1-4
+shared/mobile-ui/src/android/components/base/Text.tsx
+  h_e494102df73193 2-5,9,13,20,25
+shared/mobile-ui/src/android/components/base/Button.tsx
+  h_e494102df73193 1-29
+shared/mobile-ui/src/android/components/base/Image.tsx
+  h_e494102df73193 1-19
+shared/mobile-ui/src/android/modifiers/padding.ts
+  h_e494102df73193 1-25
+shared/mobile-ui/src/android/components/base/Spacer.tsx
+  h_e494102df73193 1-10
+apps/mobile/src/app/onboarding.tsx
+  h_e494102df73193 2-4,6-8,10,13-14,17-32,37,39-66
+  h_e494102df73193 1,5,9,33-36,38
+shared/mobile-ui/src/android/modifiers/fill.ts
+  h_e494102df73193 1-23
+apps/mobile/package.json
+  h_e494102df73193 8-10,50
+pnpm-lock.yaml
+  h_e494102df73193 134-136,2788-2796,9601-9608
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d73165952645379dad3e703cab5a4372e18d6752",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
