@@ -1,0 +1,42 @@
+apps/mobile/src/app/protected/statistics/index.tsx
+  h_e494102df73193 1,3,6-7,9-10
+  h_e494102df73193 2,8,11
+shared/mobile-ui/src/android/components/ScreenHeader.tsx
+  h_e494102df73193 1-31
+shared/mobile-ui/src/android/index.ts
+  h_e494102df73193 1,8
+apps/mobile/src/app/protected/settings/index.tsx
+  h_e494102df73193 1,3,6-7,9-10
+  h_e494102df73193 2,8,11
+apps/mobile/src/app/protected/index.tsx
+  h_e494102df73193 3,7-9
+  h_e494102df73193 1,5
+apps/mobile/src/components/ScreenLayout.tsx
+  h_e494102df73193 1-36
+apps/mobile/app.config.js
+  h_e494102df73193 30
+apps/mobile/src/app/protected/plan/index.tsx
+  h_e494102df73193 1,3,6-7,9-10
+  h_e494102df73193 2,8,11
+apps/mobile/src/app/index.tsx
+  h_e494102df73193 14
+apps/mobile/src/sheets/UserAccountSheet.tsx
+  h_e494102df73193 1-58
+shared/mobile-ui/src/android/components/base/BottomSheet.tsx
+  h_e494102df73193 1-17
+apps/mobile/src/app/_layout.tsx
+  h_e494102df73193 32
+shared/mobile-ui/src/android/components/ProfileButton.tsx
+  h_e494102df73193 1-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7e20babbe6fc9028bb2f3c57c35937339d5728c9",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
