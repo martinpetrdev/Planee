@@ -1,11 +1,18 @@
+import { useAuth } from '@repo-shared/mobile-auth';
 import { ScreenShell } from '@repo-shared/mobile-ui';
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 
 export default function Screen() {
-  useEffect(() => {
-    router.replace('/onboarding');
-  }, []);
+  const auth = useAuth();
+  const router = useRouter();
 
-  return <ScreenShell></ScreenShell>;
+  useEffect(() => {
+    if (auth.isLoading) return;
+
+    if (auth.isAuthenticated) router.replace('/protected');
+    else router.replace('/onboarding');
+  }, [auth, router]);
+
+  return <ScreenShell></ScreenShell>; // Return ScreenShell to prevent white flash
 }

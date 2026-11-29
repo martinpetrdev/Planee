@@ -1,3 +1,4 @@
+import { useAuth } from '@repo-shared/mobile-auth';
 import {
   Button,
   FlexContainer,
@@ -11,6 +12,7 @@ import { IconBrandGoogleFilled } from '@tabler/icons-react-native';
 
 export default function Screen() {
   const colorTheme = useColorTheme();
+  const auth = useAuth();
 
   return (
     <ScreenShell>
@@ -49,7 +51,10 @@ export default function Screen() {
           Tasks, reminders and your day, all handled.
         </Text>
         <FlexContainer direction={'column'} containerFill={'width'} padding={8}>
-          <Button containerFill={'width'}>
+          <Button
+            containerFill={'width'}
+            onPress={() => auth.promptLogin('google')}
+          >
             <FlexContainer
               direction={'row'}
               alignmentX={'center'}
@@ -59,7 +64,11 @@ export default function Screen() {
               <Text paddingLeft={8}>Continue with Google</Text>
             </FlexContainer>
           </Button>
-          <Button variant={'text'} containerFill={'width'}>
+          <Button
+            variant={'text'}
+            containerFill={'width'}
+            onPress={() => auth.promptLogin()}
+          >
             <Text>Continue with e-mail</Text>
           </Button>
         </FlexContainer>

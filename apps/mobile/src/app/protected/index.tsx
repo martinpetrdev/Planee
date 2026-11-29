@@ -1,5 +1,14 @@
-import { Text } from 'react-native';
+import { useAuth } from '@repo-shared/mobile-auth';
+import { Button, ScreenShell, Text } from '@repo-shared/mobile-ui';
 
 export default function Screen() {
-  return <Text>Protected</Text>;
+  const auth = useAuth();
+
+  return (
+    <ScreenShell>
+      <Button onPress={() => auth.logout()}>
+        <Text>Logout</Text>
+      </Button>
+    </ScreenShell>
+  );
 }
