@@ -1,0 +1,59 @@
+shared/mobile-utils/src/events/EventEmitter.ts
+  h_e494102df73193 1-19
+shared/mobile-auth/package.json
+  h_e494102df73193 1-31
+apps/mobile/src/app/index.tsx
+  h_e494102df73193 1,3,7-9,11-15,17
+apps/mobile/src/app/onboarding.tsx
+  h_e494102df73193 1,15,56,70
+  s_b0834cfcf59d23::t_21a4944da80fdc 54-55,57,67-69,71
+apps/mobile/src/app/auth/callback/oidc.tsx
+  h_e494102df73193 1-11
+shared/mobile-auth/src/context.tsx
+  s_b0834cfcf59d23::t_5890b7b60a0f31 70
+  h_e494102df73193 1-69,71-182
+apps/mobile/src/app/protected/index.tsx
+  h_e494102df73193 1-2,5-13
+apps/mobile/package.json
+  h_e494102df73193 50-51
+shared/mobile-auth/src/oidc.ts
+  h_e494102df73193 1-197
+shared/mobile-utils/src/index.ts
+  h_e494102df73193 2
+shared/mobile-auth/src/index.ts
+  h_e494102df73193 1
+apps/mobile/src/app/_layout.tsx
+  s_b0834cfcf59d23::t_3e3ba1ed10ab7a 2
+  h_e494102df73193 1,6-11,16,18,27,30-32,41-51
+  s_b0834cfcf59d23::t_1fabe505a263eb 14,17,20-26
+  s_b0834cfcf59d23::t_84dbace0e02e83 33
+apps/mobile/src/configuration.ts
+  h_e494102df73193 1-12
+pnpm-lock.yaml
+  s_b0834cfcf59d23::t_d708601723fd2b 128-130,360-387,4027-4032,4049-4053,7475-7554,7718-7729,7776-7784,7884-7896,7926-7967,8141-8154,8289-8304,10515-10571,11268-11291,11377-11394,11422-11435,11511-11520,11675-11684,11730-11739,11882-11891,11940-11953,12064-12071,12076-12079,12225-12234,12507-12516,12597-12641
+shared/mobile-auth/src/session.ts
+  s_b0834cfcf59d23::t_c21449a2b4f24c 1-26
+shared/mobile-auth/tsconfig.json
+  s_b0834cfcf59d23::t_3791a0cf602a7c 1-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d017585989ade09ba2c51a7e1f00eeee0718fb0e",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_b0834cfcf59d23": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6e90efb1-c125-40b7-838a-3ac0206da149",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
