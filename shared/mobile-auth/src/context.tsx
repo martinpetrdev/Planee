@@ -150,7 +150,7 @@ export function AuthProvider(props: IAuthProviderProps) {
 		if (!isExchangePending) return;
 
 		setIsLoading(true);
-		exchange();
+		void exchange();
 	}, [isExchangePending, exchange]);
 
 	useEffect(() => {
