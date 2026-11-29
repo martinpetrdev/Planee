@@ -1,14 +1,11 @@
-import { useAuth } from '@repo-shared/mobile-auth';
-import { Button, ScreenShell, Text } from '@repo-shared/mobile-ui';
+import { Text } from '@repo-shared/mobile-ui';
+
+import { ScreenLayout } from '@/components/ScreenLayout.tsx';
 
 export default function Screen() {
-  const auth = useAuth();
-
   return (
-    <ScreenShell>
-      <Button onPress={() => auth.logout()}>
-        <Text>Logout</Text>
-      </Button>
-    </ScreenShell>
+    <ScreenLayout title={'Tasks'}>
+      <Text>Tasks</Text>
+    </ScreenLayout>
   );
 }

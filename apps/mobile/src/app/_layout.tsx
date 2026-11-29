@@ -29,7 +29,7 @@ function RootNavigator() {
       </Stack.Protected>
 
       <Stack.Protected guard={!auth.isAuthenticated}>
-        <Stack.Screen name="onboarding" />
+        <Stack.Screen name="auth" />
       </Stack.Protected>
     </Stack>
   );

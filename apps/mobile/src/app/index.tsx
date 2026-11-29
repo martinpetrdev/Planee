@@ -11,7 +11,7 @@ export default function Screen() {
     if (auth.isLoading) return;
 
     if (auth.isAuthenticated) router.replace('/protected');
-    else router.replace('/onboarding');
+    else router.replace('/auth');
   }, [auth, router]);
 
   return <ScreenShell></ScreenShell>; // Return ScreenShell to prevent white flash
