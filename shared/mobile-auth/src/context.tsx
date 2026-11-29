@@ -19,7 +19,7 @@ import { type IoidcUserInfo, OidcClient } from "./oidc.ts";
 interface IAuthContextValue {
 	isLoading: boolean;
 	isAuthenticated: boolean;
-	userInfo: IoidcUserInfo;
+	userInfo: IoidcUserInfo | null;
 	promptLogin: (idpHint?: string) => Promise<void>;
 	logout: () => Promise<void>;
 }
@@ -112,7 +112,7 @@ export function AuthProvider(props: IAuthProviderProps) {
 		// Codes are single use, this prevents re-use
 		const code = response.params.code;
 		if (exchangedCode.current === code) return;
-		exchangedCode.current = code;
+		exchangedCode.current = code ?? null;
 
 		try {
 			const tokens = await exchangeCodeAsync(
@@ -139,7 +139,7 @@ export function AuthProvider(props: IAuthProviderProps) {
 	const logout = useCallback(async () => {
 		await oidcClient.logout();
 		await invalidateAndRefetch();
-	});
+	}, [invalidateAndRefetch, oidcClient]);
 
 	// Check if this is a callback
 	const isExchangePending =
