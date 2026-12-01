@@ -10,7 +10,7 @@ export default function Screen() {
   useEffect(() => {
     if (auth.isLoading) return;
 
-    if (auth.isAuthenticated) router.replace('/protected');
+    if (auth.isAuthenticated) router.replace('/protected/tabs');
     else router.replace('/auth');
   }, [auth, router]);
 
