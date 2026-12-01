@@ -1,155 +1,76 @@
-import * as Application from 'expo-application';
-import Constants from 'expo-constants';
-import { router } from 'expo-router';
-import { useMMKVBoolean } from 'react-native-mmkv';
-
+import { useAuth } from '@repo-shared/mobile-auth';
 import {
-  Column,
-  Icon,
-  ScreenShell,
+  Button,
+  FlexContainer,
   SegmentedList,
   SegmentedListItem,
   Text,
-  useSnackbar,
-} from '@repo/mobile-ui';
+} from '@repo-shared/mobile-ui';
+import * as Application from 'expo-application';
+import Constants from 'expo-constants';
+import { useMMKVBoolean } from 'react-native-mmkv';
 
-import { PushNotifications } from '@/api/device/notifications/push';
-import { useAuth } from '@/auth/context';
-import { oidcClient } from '@/auth/oidc';
-import { ScreenHeader } from '@/components/ScreenHeader';
-import { dumpDb } from '@/services/datasync.storage';
-import { useFlags } from '@/services/flags/context';
-import { useInAppUpdates } from '@/services/InAppUpdatesProvider';
-import { MMKVKeys } from '@/types/mmkv-keys';
+import { ScreenLayout } from '@/components/ScreenLayout.tsx';
+import { MmkvKey } from '@/types/MmkvKey.ts';
 
 const { commit, channel } = Constants.expoConfig?.extra ?? {};
 
 export default function Screen() {
-  const [devModeEnabled, setDevModeEnabled] = useMMKVBoolean(
-    MMKVKeys.SettingsDeveloperMode,
+  const [devEnabled, setDevEnabled] = useMMKVBoolean(
+    MmkvKey.SettingsDeveloperModeEnabled,
   );
 
   const auth = useAuth();
-  const { flags } = useFlags();
-  const updates = useInAppUpdates();
-  const snackbar = useSnackbar();
-
-  // Written by Claude Code (Claude Opus 5.5)
-  const checkForUpdates = async () => {
-    const available = await updates.check();
-    if (available) return void updates.update();
-
-    void snackbar.show({
-      message:
-        available === null
-          ? "Couldn't check for updates"
-          : 'Planee is up to date',
-      duration: 'short',
-    });
-  };
 
   return (
-    <ScreenShell>
-      <Column fill>
-        <ScreenHeader title="Settings" />
-        <Column gap={16} padding={16} paddingTop={0} flex scrollable>
-          <Column gap={8}>
-            <Text padding={[16, 0, 0, 0]} typography="labelLarge">
-              Account
-            </Text>
+    <ScreenLayout title={'Settings'}>
+      <FlexContainer direction={'column'} padding={16} gap={16}>
+        <FlexContainer direction={'column'} gap={8}>
+          <Text>About</Text>
+          <SegmentedList>
+            <SegmentedListItem
+              title={'Version'}
+              trailing={
+                <Text>
+                  {Application.nativeApplicationVersion ?? ''} (
+                  {Application.nativeBuildVersion ?? ''})
+                </Text>
+              }
+            />
+            {/* TODO: Check for updates */}
+            <SegmentedListItem
+              title={'Channel'}
+              trailing={<Text>{channel}</Text>}
+            />
+            <SegmentedListItem
+              title={'Channel'}
+              trailing={<Text>{commit}</Text>}
+            />
+          </SegmentedList>
+        </FlexContainer>
+        {devEnabled && (
+          <FlexContainer direction={'column'} gap={8}>
+            <Text>Developer settings</Text>
             <SegmentedList>
               <SegmentedListItem
-                title="Log out"
-                onClick={() => auth.logout()}
-                trailing={<Icon name="logout" size={20} />}
-              />
-            </SegmentedList>
-          </Column>
-          <Column gap={8}>
-            <Text padding={[16, 0, 0, 0]} typography="labelLarge">
-              About
-            </Text>
-            <SegmentedList>
-              <SegmentedListItem
-                title="Version"
-                trailing={
-                  <Text>
-                    {Application.nativeApplicationVersion} (
-                    {Application.nativeBuildVersion})
-                  </Text>
+                title={'Dump access token'}
+                onClick={async () =>
+                  console.log(await auth.$oidcClient.getToken())
                 }
-              />
+              ></SegmentedListItem>
               <SegmentedListItem
-                title="Check for updates"
-                onClick={checkForUpdates}
-                trailing={<Icon name="upgrade" size={20} />}
-              />
-              <SegmentedListItem
-                title="Channel"
-                trailing={<Text>{channel}</Text>}
-              />
-              <SegmentedListItem
-                title="Commit"
-                trailing={<Text>{commit}</Text>}
+                title={'Disable developer mode'}
+                onClick={() => setDevEnabled(false)}
               />
             </SegmentedList>
-          </Column>
-          {devModeEnabled ? (
-            <Column gap={8}>
-              <Text padding={[16, 0, 0, 0]} typography="labelLarge">
-                Developer settings
-              </Text>
-              <SegmentedList>
-                <SegmentedListItem
-                  title="Print access token"
-                  onClick={() =>
-                    oidcClient
-                      .getToken()
-                      .then((t) => console.log('Access token:', t))
-                  }
-                />
-                <SegmentedListItem
-                  title="Print feature flags"
-                  onClick={() => console.log(flags)}
-                />
-                <SegmentedListItem
-                  title="Print expo push token"
-                  onClick={async () =>
-                    console.log(await PushNotifications.getToken())
-                  }
-                />
-                <SegmentedListItem
-                  title="Print datasync db"
-                  onClick={() => dumpDb()}
-                />
-                <SegmentedListItem
-                  title="Show update screen"
-                  onClick={() => updates.showScreen()}
-                />
-                <SegmentedListItem
-                  title={'3rd party integrations'}
-                  trailing={<Icon name={'chevron_right'} />}
-                  onClick={() =>
-                    router.push('/protected/settings/third-party-integrations')
-                  }
-                />
-                <SegmentedListItem
-                  title="Disable dev settings"
-                  onClick={() => setDevModeEnabled(false)}
-                />
-              </SegmentedList>
-            </Column>
-          ) : (
-            <Text
-              typography="bodySmall"
-              onClick={() => setDevModeEnabled(true)}
-              padding={[16, 0, 0, 0]}
-            >
-              Enable developer settings
-            </Text>
-          )}
-        </Column>
-      </Column>
-    </ScreenShell>
+          </FlexContainer>
+        )}
+        {!devEnabled && (
+          <Button onPress={() => setDevEnabled(true)} variant="text">
+            <Text>Enable developer mode</Text>
+          </Button>
+        )}
+      </FlexContainer>
+    </ScreenLayout>
   );
 }

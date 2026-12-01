@@ -27,7 +27,7 @@ export default {
         foregroundImage: './assets/images/android-icon-foreground.png',
         monochromeImage: './assets/images/android-icon-monochrome.png',
       },
-      predictiveBackGestureEnabled: false,
+      predictiveBackGestureEnabled: true,
     },
     plugins: [
       'expo-router',
@@ -103,7 +103,6 @@ export default {
         },
       ],
       'expo-localization',
-      '@repo/nothing-glyph',
     ],
     experiments: {
       typedRoutes: true,

@@ -1,27 +1,35 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { AuthProvider, useAuth } from '@repo-shared/mobile-auth';
+import { useColorTheme } from '@repo-shared/mobile-ui';
+import { Providers } from '@repo-shared/mobile-utils';
 import { Stack } from 'expo-router';
 
-import { SnackbarProvider } from '@repo/mobile-ui';
+import {
+  AUTHENTICATION_OIDC_CLIENT_ID,
+  AUTHENTICATION_OIDC_ISSUER,
+  AUTHENTICATION_OIDC_SCOPES,
+  MOBILE_SCHEME,
+} from '@/configuration.ts';
+import { QueryClientProvider } from '@/providers/QueryClientProvider.tsx';
 
-import { AuthProvider, useAuth } from '@/auth/context';
-import { LoadingScreenProvider } from '@/components/LoadingScreen';
-import { FlagsProvider } from '@/services/flags/context';
-import { InAppUpdatesProvider } from '@/services/InAppUpdatesProvider';
-import { TPNothingGlyphProvider } from '@/services/third-party/nothing/glyph.tsx';
-
-const queryClient = new QueryClient();
-
+// @ai/assisted(Claude Opus 5.5): Kept the Stack mounted during auth loading and gave screens the theme background to stop the white flash on login and logout.
 function RootNavigator() {
   const auth = useAuth();
+  const theme = useColorTheme();
 
   return (
-    <Stack screenOptions={{ headerShown: false, animation: 'none' }}>
+    <Stack
+      screenOptions={{
+        animation: 'none',
+        headerShown: false,
+        contentStyle: { backgroundColor: theme.background },
+      }}
+    >
       <Stack.Protected guard={auth.isAuthenticated}>
         <Stack.Screen name="protected" />
       </Stack.Protected>
 
       <Stack.Protected guard={!auth.isAuthenticated}>
-        <Stack.Screen name="onboarding" />
+        <Stack.Screen name="auth" />
       </Stack.Protected>
     </Stack>
   );
@@ -29,20 +37,18 @@ function RootNavigator() {
 
 export default function Layout() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <SnackbarProvider>
-        <LoadingScreenProvider>
-          <InAppUpdatesProvider>
-            <AuthProvider>
-              <FlagsProvider>
-                <TPNothingGlyphProvider>
-                  <RootNavigator />
-                </TPNothingGlyphProvider>
-              </FlagsProvider>
-            </AuthProvider>
-          </InAppUpdatesProvider>
-        </LoadingScreenProvider>
-      </SnackbarProvider>
-    </QueryClientProvider>
+    <Providers providers={[QueryClientProvider]}>
+      <AuthProvider
+        clientId={AUTHENTICATION_OIDC_CLIENT_ID}
+        issuer={AUTHENTICATION_OIDC_ISSUER}
+        scopes={AUTHENTICATION_OIDC_SCOPES}
+        appScheme={MOBILE_SCHEME}
+        onError={() => {
+          throw new Error('Failed to authenticate');
+        }}
+      >
+        <RootNavigator />
+      </AuthProvider>
+    </Providers>
   );
 }
