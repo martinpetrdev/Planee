@@ -13,16 +13,25 @@ interface IFlexContainerProps
 	direction: "row" | "column";
 	alignmentX?: "start" | "center" | "end";
 	alignmentY?: "bottom" | "center" | "top";
+	gap?: number;
 }
 
 export function FlexContainer(props: IFlexContainerProps) {
 	const Container = props.direction === "row" ? Row : Column;
+
+	const arrangementProps = props.gap
+		? {
+				row: { horizontalArrangement: { spacedBy: props.gap } },
+				column: { verticalArrangement: { spacedBy: props.gap } },
+			}[props.direction]
+		: undefined;
 
 	return (
 		<Container
 			modifiers={[...getFillModifier(props), ...getPaddingModifier(props)]}
 			horizontalAlignment={props.alignmentX ?? "start"}
 			verticalAlignment={props.alignmentY ?? "top"}
+			{...arrangementProps}
 		>
 			{props.children}
 		</Container>

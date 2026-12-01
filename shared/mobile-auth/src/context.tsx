@@ -22,6 +22,7 @@ interface IAuthContextValue {
 	userInfo: IoidcUserInfo | null;
 	promptLogin: (idpHint?: string) => Promise<void>;
 	logout: () => Promise<void>;
+	$oidcClient: OidcClient;
 }
 
 const AuthContext = createContext<IAuthContextValue | null>(null);
@@ -167,6 +168,7 @@ export function AuthProvider(props: IAuthProviderProps) {
 				userInfo,
 				promptLogin,
 				logout,
+				$oidcClient: oidcClient,
 			}}
 		>
 			{props.children}
