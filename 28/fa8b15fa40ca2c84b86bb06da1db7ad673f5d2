@@ -1,0 +1,38 @@
+apps/mobile/src/app/index.tsx
+  h_e494102df73193 13
+apps/mobile/src/components/ScreenLayout.tsx
+  h_e494102df73193 6,8-9,21-22,34-36
+  s_1fe3fba7e298d8::t_7f9782cd0af38f 37
+apps/mobile/src/app/protected/_layout.tsx
+  h_e494102df73193 1,5-8,10
+  s_1fe3fba7e298d8::t_50e94da3deaf68 9
+shared/mobile-ui/src/android/components/ScreenHeader.tsx
+  h_e494102df73193 1-9,22-24,40-50,52-55,58-60
+  s_1fe3fba7e298d8::t_ebcbeac8bf39b7 10,28,51,56-57
+  s_1fe3fba7e298d8::t_21b17f1dca270a 25
+apps/mobile/src/app/protected/tabs/_layout.tsx
+  s_1fe3fba7e298d8::t_4b9a3bf5459078 1-30
+apps/mobile/src/app/protected/tabs/index.tsx
+  s_1fe3fba7e298d8::t_46c504ccc1dea6 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "28fa8b15fa40ca2c84b86bb06da1db7ad673f5d2",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_1fe3fba7e298d8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6feb2c84-5340-43b9-98df-6fdfc0c9054f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
