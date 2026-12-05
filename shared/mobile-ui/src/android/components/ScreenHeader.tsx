@@ -15,14 +15,47 @@ import { ProfileButton } from "./ProfileButton.tsx";
 
 interface IScreenHeaderProps {
 	title: string;
-	user: {
+	user?: {
 		name: string;
 		onAvatarClick: () => void;
 	};
-	action?: {
+	trailingAction?: {
 		icon: ReactNode;
 		onClick: () => void;
 	};
+	leadingAction?: {
+		icon: ReactNode;
+		onClick: () => void;
+	};
+}
+
+interface IActionButtonProps {
+	icon: ReactNode;
+	onClick: () => void;
+}
+
+function ActionButton(props: IActionButtonProps) {
+	return (
+		<Box
+			modifiers={[
+				padding(0, 0, 8, 0),
+				size(48, 48),
+				clip(Shapes.RoundedCorner(50)),
+				clickable(() => props.onClick()),
+			]}
+			contentAlignment={"center"}
+		>
+			<View
+				pointerEvents="none"
+				style={{
+					width: 48,
+					alignItems: "center",
+				}}
+			>
+				{props.icon}
+			</View>
+		</Box>
+	);
 }
 
 // @ai/assisted(Claude Opus 5.5): Made the action icon ignore touches so the whole 48dp button receives the click.
@@ -35,33 +68,16 @@ export function ScreenHeader(props: IScreenHeaderProps) {
 			paddingRight={16}
 			alignmentY={"center"}
 		>
+			{props.leadingAction && <ActionButton {...props.leadingAction} />}
 			<Text typography="titleLarge">{props.title}</Text>
 			<Spacer />
-			{props.action && (
-				<Box
-					modifiers={[
-						padding(0, 0, 8, 0),
-						size(48, 48),
-						clip(Shapes.RoundedCorner(50)),
-						clickable(() => props.action?.onClick()),
-					]}
-					contentAlignment={"center"}
-				>
-					<View
-						pointerEvents="none"
-						style={{
-							width: 48,
-							alignItems: "center",
-						}}
-					>
-						{props.action.icon}
-					</View>
-				</Box>
+			{props.trailingAction && <ActionButton {...props.trailingAction} />}
+			{props.user && (
+				<ProfileButton
+					name={props.user.name}
+					onClick={props.user.onAvatarClick}
+				/>
 			)}
-			<ProfileButton
-				name={props.user.name}
-				onClick={props.user.onAvatarClick}
-			/>
 		</FlexContainer>
 	);
 }

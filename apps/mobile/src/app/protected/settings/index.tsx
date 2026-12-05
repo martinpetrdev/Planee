@@ -23,7 +23,7 @@ export default function Screen() {
   const auth = useAuth();
 
   return (
-    <ScreenLayout title={'Settings'}>
+    <ScreenLayout title={'Settings'} isSubscreen>
       <FlexContainer direction={'column'} padding={16} gap={16}>
         <FlexContainer direction={'column'} gap={8}>
           <Text>About</Text>

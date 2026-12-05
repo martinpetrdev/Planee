@@ -5,7 +5,7 @@ import {
   ScreenShell,
   useColorTheme,
 } from '@repo-shared/mobile-ui';
-import { IconSettings } from '@tabler/icons-react-native';
+import { IconArrowLeft, IconSettings } from '@tabler/icons-react-native';
 import { router } from 'expo-router';
 import { PropsWithChildren } from 'react';
 
@@ -13,6 +13,8 @@ import { UserAccountSheet } from '@/sheets/UserAccountSheet';
 
 interface IScreenLayoutProps extends PropsWithChildren {
   title: string;
+  /** Hides settings button and user profile, adds back button */
+  isSubscreen?: boolean;
 }
 
 export function ScreenLayout(props: IScreenLayoutProps) {
@@ -27,14 +29,27 @@ export function ScreenLayout(props: IScreenLayoutProps) {
           trigger={(open) => (
             <ScreenHeader
               title={props.title}
-              user={{
-                name: auth.userInfo?.name ?? '',
-                onAvatarClick: open,
-              }}
-              action={{
-                icon: <IconSettings color={colorTheme.primary} size={28} />,
-                onClick: () => router.push('/protected/settings'),
-              }}
+              {...(props.isSubscreen
+                ? {
+                    leadingAction: {
+                      icon: (
+                        <IconArrowLeft color={colorTheme.primary} size={28} />
+                      ),
+                      onClick: () => router.back(),
+                    },
+                  }
+                : {
+                    trailingAction: {
+                      icon: (
+                        <IconSettings color={colorTheme.primary} size={28} />
+                      ),
+                      onClick: () => router.push('/protected/settings'),
+                    },
+                    user: {
+                      name: auth.userInfo?.name ?? '',
+                      onAvatarClick: open,
+                    },
+                  })}
             />
           )}
         />

@@ -1,12 +1,11 @@
-import { Stack } from 'expo-router';
+import { ExperimentalStack } from 'expo-router';
 
 export default function Layout() {
   return (
-    <Stack
+    <ExperimentalStack
       screenOptions={{
         headerShown: false,
-        animation: 'flip',
       }}
-    ></Stack>
+    ></ExperimentalStack>
   );
 }
