@@ -1,0 +1,22 @@
+apps/mobile/src/app/protected/_layout.tsx
+  h_e494102df73193 1,5,9
+shared/mobile-ui/src/android/components/ScreenHeader.tsx
+  h_e494102df73193 18,22,26-29,32-42,44-58,71,74-75
+  h_e494102df73193 30-31,43,76-79
+apps/mobile/src/components/ScreenLayout.tsx
+  h_e494102df73193 8,16-17,32-39,41-52
+  h_e494102df73193 40
+apps/mobile/src/app/protected/settings/index.tsx
+  h_e494102df73193 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cfea194700113a16c1d58eaa384516a38ef84458",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
