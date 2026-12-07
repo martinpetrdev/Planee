@@ -16,6 +16,7 @@ interface IScreenLayoutProps extends PropsWithChildren {
   title: string;
   /** Hides settings button and user profile, adds back button */
   isSubscreen?: boolean;
+  gradient?: boolean;
 }
 
 export function ScreenLayout(props: IScreenLayoutProps) {
@@ -24,7 +25,7 @@ export function ScreenLayout(props: IScreenLayoutProps) {
   const colorTheme = useColorTheme();
 
   return (
-    <ScreenShell>
+    <ScreenShell gradient={props.gradient}>
       <FlexContainer direction={'column'}>
         <UserAccountSheet
           trigger={(open) => (

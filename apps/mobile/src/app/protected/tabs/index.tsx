@@ -4,7 +4,7 @@ import { ScreenLayout } from '@/components/ScreenLayout.tsx';
 
 export default function Screen() {
   return (
-    <ScreenLayout title={'Planee'}>
+    <ScreenLayout title={'Planee'} gradient>
       <Text>Home</Text>
     </ScreenLayout>
   );
