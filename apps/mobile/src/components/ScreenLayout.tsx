@@ -9,6 +9,7 @@ import { IconArrowLeft, IconSettings } from '@tabler/icons-react-native';
 import { router } from 'expo-router';
 import { PropsWithChildren } from 'react';
 
+import { CreateFAB } from '@/components/CreateFAB.tsx';
 import { UserAccountSheet } from '@/sheets/UserAccountSheet';
 
 interface IScreenLayoutProps extends PropsWithChildren {
@@ -55,6 +56,7 @@ export function ScreenLayout(props: IScreenLayoutProps) {
         />
         {props.children}
       </FlexContainer>
+      {!props.isSubscreen && <CreateFAB />}
     </ScreenShell>
   );
 }
