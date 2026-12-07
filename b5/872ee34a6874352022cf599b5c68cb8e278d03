@@ -1,0 +1,26 @@
+apps/mobile/src/components/ScreenLayout.tsx
+  h_e494102df73193 12,59
+shared/mobile-ui/src/android/modifiers/align.ts
+  h_e494102df73193 1-17
+apps/mobile/src/components/CreateFAB.tsx
+  h_e494102df73193 1-45
+shared/mobile-ui/src/android/components/base/FloatingActionButton.tsx
+  h_e494102df73193 1-27
+shared/mobile-ui/src/android/components/base/DropdownMenu.tsx
+  h_e494102df73193 1-64
+shared/mobile-ui/src/android/modifiers/offset.ts
+  h_e494102df73193 1-23
+shared/mobile-ui/src/android/index.ts
+  h_e494102df73193 3,5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b5872ee34a6874352022cf599b5c68cb8e278d03",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
