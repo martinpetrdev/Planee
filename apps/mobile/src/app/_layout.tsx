@@ -9,6 +9,7 @@ import {
   MOBILE_SCHEME,
 } from '@/configuration.ts';
 import { QueryClientProvider } from '@/providers/QueryClientProvider.tsx';
+import { RepositoriesProvider } from '@/providers/RepositoriesProvider.tsx';
 
 // @ai/assisted(Claude Opus 5.5): Replaced the root Stack with a Slot so the nested ExperimentalStack gets Android predictive back; auth guards moved into the auth and protected routes.
 export default function Layout() {
@@ -23,7 +24,9 @@ export default function Layout() {
           throw new Error('Failed to authenticate');
         }}
       >
-        <Slot />
+        <Providers providers={[RepositoriesProvider]}>
+          <Slot />
+        </Providers>
       </AuthProvider>
     </Providers>
   );

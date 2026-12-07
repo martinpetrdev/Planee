@@ -11,6 +11,7 @@ import Constants from 'expo-constants';
 import { useMMKVBoolean } from 'react-native-mmkv';
 
 import { ScreenLayout } from '@/components/ScreenLayout.tsx';
+import { useQuickNoteRepository } from '@/repositories/QuickNoteRepository.ts';
 import { MmkvKey } from '@/types/MmkvKey.ts';
 
 const { commit, channel } = Constants.expoConfig?.extra ?? {};
@@ -20,6 +21,7 @@ export default function Screen() {
     MmkvKey.SettingsDeveloperModeEnabled,
   );
 
+  const quickNoteRepository = useQuickNoteRepository();
   const auth = useAuth();
 
   return (
@@ -57,7 +59,7 @@ export default function Screen() {
                 onClick={async () =>
                   console.log(await auth.$oidcClient.getToken())
                 }
-              ></SegmentedListItem>
+              />
               <SegmentedListItem
                 title={'Disable developer mode'}
                 onClick={() => setDevEnabled(false)}
