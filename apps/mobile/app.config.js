@@ -31,6 +31,7 @@ export default {
     },
     plugins: [
       'expo-router',
+      './plugins/with-native-back-priority.js',
       [
         'expo-splash-screen',
         {

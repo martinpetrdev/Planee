@@ -1,7 +1,6 @@
-import { AuthProvider, useAuth } from '@repo-shared/mobile-auth';
-import { useColorTheme } from '@repo-shared/mobile-ui';
+import { AuthProvider } from '@repo-shared/mobile-auth';
 import { Providers } from '@repo-shared/mobile-utils';
-import { Stack } from 'expo-router';
+import { Slot } from 'expo-router';
 
 import {
   AUTHENTICATION_OIDC_CLIENT_ID,
@@ -11,30 +10,7 @@ import {
 } from '@/configuration.ts';
 import { QueryClientProvider } from '@/providers/QueryClientProvider.tsx';
 
-// @ai/assisted(Claude Opus 5.5): Kept the Stack mounted during auth loading and gave screens the theme background to stop the white flash on login and logout.
-function RootNavigator() {
-  const auth = useAuth();
-  const theme = useColorTheme();
-
-  return (
-    <Stack
-      screenOptions={{
-        animation: 'none',
-        headerShown: false,
-        contentStyle: { backgroundColor: theme.background },
-      }}
-    >
-      <Stack.Protected guard={auth.isAuthenticated}>
-        <Stack.Screen name="protected" />
-      </Stack.Protected>
-
-      <Stack.Protected guard={!auth.isAuthenticated}>
-        <Stack.Screen name="auth" />
-      </Stack.Protected>
-    </Stack>
-  );
-}
-
+// @ai/assisted(Claude Opus 5.5): Replaced the root Stack with a Slot so the nested ExperimentalStack gets Android predictive back; auth guards moved into the auth and protected routes.
 export default function Layout() {
   return (
     <Providers providers={[QueryClientProvider]}>
@@ -47,7 +23,7 @@ export default function Layout() {
           throw new Error('Failed to authenticate');
         }}
       >
-        <RootNavigator />
+        <Slot />
       </AuthProvider>
     </Providers>
   );

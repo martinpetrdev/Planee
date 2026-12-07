@@ -9,10 +9,14 @@ import {
   useColorTheme,
 } from '@repo-shared/mobile-ui';
 import { IconBrandGoogleFilled } from '@tabler/icons-react-native';
+import { Redirect } from 'expo-router';
 
+// @ai/assisted(Claude Opus 5.5): Added the redirect to /protected/tabs that replaced the root Stack.Protected guard.
 export default function Screen() {
   const colorTheme = useColorTheme();
   const auth = useAuth();
+
+  if (auth.isAuthenticated) return <Redirect href="/protected/tabs" />;
 
   return (
     <ScreenShell>
