@@ -18,12 +18,12 @@ export enum ButtonState {
 }
 
 interface IButtonProps extends PropsWithChildren, IFillModifier {
-	variant?: "primary" | "outline" | "text";
+	variant?: "primary" | "outline" | "text" | "danger";
 	onPress?: () => void;
 	state?: ButtonState;
 }
 
-// @ai/assisted(Claude Opus 5.5): Kept the label in layout during loading/success so the button keeps its width, and kept the variant colors instead of the grey disabled look.
+// @ai/assisted(Claude Opus 5.5): Kept the label in layout during loading/success so the button keeps its width, and kept the variant colors instead of the grey disabled look; danger uses error/onError in every state.
 export function Button(props: IButtonProps) {
 	const colorTheme = useColorTheme();
 
@@ -31,13 +31,22 @@ export function Button(props: IButtonProps) {
 		primary: JCButton,
 		outline: OutlinedButton,
 		text: TextButton,
+		danger: JCButton,
 	}[props.variant ?? "primary"];
 
 	const innerColor = {
 		primary: colorTheme.onPrimary,
 		outline: colorTheme.primary,
 		text: colorTheme.primary,
+		danger: colorTheme.onError,
 	}[props.variant ?? "primary"];
+
+	const filledContainerColor =
+		props.variant === "danger"
+			? colorTheme.error
+			: props.variant === undefined || props.variant === "primary"
+				? colorTheme.primary
+				: "transparent";
 
 	const isNormalState =
 		props.state === undefined || props.state === ButtonState.Normal;
@@ -49,12 +58,14 @@ export function Button(props: IButtonProps) {
 			enabled={isNormalState}
 			colors={
 				isNormalState
-					? {}
+					? props.variant === "danger"
+						? {
+								containerColor: colorTheme.error,
+								contentColor: colorTheme.onError,
+							}
+						: {}
 					: {
-							disabledContainerColor:
-								props.variant === undefined || props.variant === "primary"
-									? colorTheme.primary
-									: "transparent",
+							disabledContainerColor: filledContainerColor,
 							disabledContentColor: innerColor,
 						}
 			}

@@ -55,8 +55,23 @@ export function useQuickNoteManager() {
     [quickNoteRepository.findOne, quickNoteRepository.update],
   );
 
+  const removeQuickNote = useCallback(
+    async (id: string) => {
+      const existing = await quickNoteRepository.findOne({
+        where: {
+          id,
+        },
+      });
+      if (!existing) throw new Error('Quick note not found');
+
+      await quickNoteRepository.remove(existing);
+    },
+    [quickNoteRepository.findOne, quickNoteRepository.remove],
+  );
+
   return {
     create: createQuickNote,
     update: updateQuickNote,
+    remove: removeQuickNote,
   };
 }

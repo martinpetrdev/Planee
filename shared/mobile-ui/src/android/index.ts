@@ -1,5 +1,6 @@
 export * from "./components/base/BottomSheet.tsx";
 export * from "./components/base/Button.tsx";
+export * from "./components/base/Dialog.tsx";
 export * from "./components/base/DropdownMenu.tsx";
 export * from "./components/base/FlexContainer.tsx";
 export * from "./components/base/FloatingActionButton.tsx";
