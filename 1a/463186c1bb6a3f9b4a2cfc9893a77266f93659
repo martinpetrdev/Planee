@@ -1,0 +1,43 @@
+shared/mobile-ui/src/android/index.ts
+  h_e494102df73193 7,14,16
+shared/mobile-ui/src/android/components/transitions/VisibilityTransition.tsx
+  h_e494102df73193 14-18,24,34,55-56
+  s_29f0ddd40ffa4b::t_eec20331b71f87 1-2,4-6,22
+  s_29f0ddd40ffa4b::t_5aa610ca1a9433 3,7-13,19-21,23,25-33,35-54
+shared/mobile-ui/src/android/components/base/Input.tsx
+  h_e494102df73193 1-33
+shared/mobile-ui/src/android/hooks/useForm.ts
+  h_e494102df73193 1-58
+shared/mobile-ui/src/android/components/base/SegmentedList.tsx
+  h_e494102df73193 28,30,50,58-60
+  s_29f0ddd40ffa4b::t_3f7c38a58b09f0 48-49,51
+shared/mobile-ui/package.json
+  h_e494102df73193 40
+shared/mobile-ui/src/android/components/base/Button.tsx
+  h_e494102df73193 2-3,5,11,14-19,23,28-29,36-39,42-44,49-50,59-60,62,64-70,72-73,75-78
+  s_29f0ddd40ffa4b::t_3c400a57b9f323 9,26,51-58,63,71,74
+  s_29f0ddd40ffa4b::t_cb0183d9a35334 40-41
+pnpm-lock.yaml
+  s_29f0ddd40ffa4b::t_18294cfbadcfc7 134-136,269-274,433-435,6450-6453,7503,7780,7914,10050-10051,11016,11018-11025,11027-11058,11106-11115,13072-13077,13909-13910
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1a463186c1bb6a3f9b4a2cfc9893a77266f93659",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_29f0ddd40ffa4b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "252e9158-749f-4c1e-83fa-fda733c08014",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
