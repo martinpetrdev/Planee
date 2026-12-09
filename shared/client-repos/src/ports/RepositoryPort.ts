@@ -9,7 +9,7 @@ type MutationEventCallback<EntityType extends object> = () => void;
 
 export interface IFindParams<EntityType extends object> {
 	where?: LookupObject<EntityType>;
-	limit: number;
+	limit?: number;
 	cursor?: any | null;
 }
 
@@ -74,7 +74,7 @@ ${this.options.tableDefinition.createTable().sql};
 	async find(params: IFindParams<EntityType>): Promise<EntityType[]> {
 		const cmd = this.options.tableDefinition.select(
 			params.where ?? {},
-			params.limit,
+			params.limit ?? null,
 			params.cursor ?? null,
 		);
 

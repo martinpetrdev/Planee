@@ -43,7 +43,6 @@ export function NewQuickNoteSheet(props: INewQuickNoteSheetProps) {
     async (data: CreateQuickNote) => {
       setIsCreating(true);
 
-      await new Promise((resolve) => setTimeout(resolve, 500));
       await quickNoteManager.create(data);
 
       setIsCreating(false);

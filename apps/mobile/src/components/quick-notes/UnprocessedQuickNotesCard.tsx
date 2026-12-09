@@ -13,12 +13,7 @@ import { QuickNoteRepository } from '@/repositories/QuickNoteRepository.ts';
 export function UnprocessedQuickNotesCard() {
   const colorTheme = useColorTheme();
 
-  const repository = useReactiveRepository(QuickNoteRepository, {
-    lookup: {
-      where: {},
-      limit: 25,
-    },
-  });
+  const repository = useReactiveRepository(QuickNoteRepository);
 
   // TODO: Add skeleton
   if (repository.isInitialLoading) return <Text>Loading...</Text>;

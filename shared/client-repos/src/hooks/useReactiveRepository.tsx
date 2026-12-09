@@ -2,16 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { IFindParams, RepositoryPort } from "../ports/RepositoryPort.ts";
 import { useRepositoryManager } from "../providers/RepositoryManagerProvider.tsx";
 
-export function useReactiveRepository<
-	EntityType extends object,
-	RepositoryClass extends (new () => RepositoryPort<EntityType>) & {
-		name: string;
-	},
->(
-	cls: RepositoryClass,
+// @ai/assisted(Claude Opus 5.5): Typed cls directly so EntityType is inferred from the repository class instead of defaulting to object.
+export function useReactiveRepository<EntityType extends object>(
+	cls: (new () => RepositoryPort<EntityType>) & { name: string },
 	options: {
-		lookup: IFindParams<EntityType>;
-	},
+		lookup?: IFindParams<EntityType>;
+	} = {},
 ) {
 	const manager = useRepositoryManager();
 	const instance = useMemo(
@@ -26,7 +22,7 @@ export function useReactiveRepository<
 	const refresh = useCallback(async () => {
 		setIsLoading(true);
 
-		const data = await instance?.find(options.lookup);
+		const data = await instance?.find(options.lookup ?? {});
 		setEntities(data ?? []);
 
 		setIsLoading(false);

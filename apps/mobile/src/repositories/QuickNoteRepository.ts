@@ -23,7 +23,7 @@ const quickNoteTable = defineTable('QuickNote', {
   },
 });
 
-interface IQuickNoteRepositoryItem {
+export interface IQuickNoteRepositoryItem {
   id: string;
   text: string;
   createdAt: string;

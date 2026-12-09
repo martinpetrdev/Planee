@@ -18,28 +18,32 @@ export function useForm<Schema extends z.ZodObject>(
 	const states: States<Schema> = {} as States<Schema>;
 
 	for (const key of Object.keys(zodSchema.shape) as (keyof Values<Schema>)[]) {
+		// biome-ignore lint/correctness/useHookAtTopLevel: Schema does never change
 		states[key] = useNativeState(initial[key]);
 	}
 
 	const [errors, setErrors] = useState<Errors<Schema>>({});
 
-	const submit = useCallback((onValid: (data: z.output<Schema>) => void) => {
-		const values = Object.fromEntries(
-			Object.entries(states).map(([key, state]) => [
-				key,
-				(state as ObservableState<unknown>).get(),
-			]),
-		);
-
-		const result = zodSchema.safeParse(values);
-		if (!result.success)
-			return setErrors(
-				z.flattenError(result.error).fieldErrors as Errors<Schema>,
+	const submit = useCallback(
+		(onValid: (data: z.output<Schema>) => void) => {
+			const values = Object.fromEntries(
+				Object.entries(states).map(([key, state]) => [
+					key,
+					(state as ObservableState<unknown>).get(),
+				]),
 			);
 
-		setErrors({});
-		onValid(result.data);
-	}, []);
+			const result = zodSchema.safeParse(values);
+			if (!result.success)
+				return setErrors(
+					z.flattenError(result.error).fieldErrors as Errors<Schema>,
+				);
+
+			setErrors({});
+			onValid(result.data);
+		},
+		[states, zodSchema.safeParse],
+	);
 
 	const reset = useCallback(() => {
 		for (const [key, state] of Object.entries(states)) {
@@ -47,7 +51,7 @@ export function useForm<Schema extends z.ZodObject>(
 		}
 
 		setErrors({});
-	}, []);
+	}, [initial, states]);
 
 	return {
 		states,

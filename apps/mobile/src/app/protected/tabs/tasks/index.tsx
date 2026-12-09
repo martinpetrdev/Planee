@@ -6,7 +6,7 @@ import { ScreenLayout } from '@/components/ScreenLayout.tsx';
 export default function Screen() {
   return (
     <ScreenLayout title={'Tasks'} gradient>
-      <FlexContainer direction={'column'} padding={16} gap={16}>
+      <FlexContainer direction={'column'} padding={16} paddingTop={8} gap={16}>
         <UnprocessedQuickNotesCard />
         <Text>Tasks</Text>
       </FlexContainer>

@@ -25,7 +25,7 @@ export interface ITableDefinition {
 	insert(entity: any): IExecutableSQL;
 	select(
 		lookup: ITableLookupParams<any>,
-		limit: number,
+		limit: number | null,
 		cursor: string | null,
 	): IExecutableSQL;
 	selectAll(): IExecutableSQL;
@@ -83,8 +83,14 @@ export function defineTable<EntityType extends object>(
 					cursor ? `${primaryKey} > ?` : null,
 				]
 					.filter((s) => s !== null)
-					.join(" AND ")} ORDER BY ${primaryKey} LIMIT ?`,
-				params: [...(Object.values(lookup) as string[]), cursor, limit]
+					.join(
+						" AND ",
+					)} ORDER BY ${primaryKey} ${limit !== null ? "LIMIT ?" : ""}`,
+				params: [
+					...(Object.values(lookup) as string[]),
+					cursor,
+					...(limit !== null ? [limit] : []),
+				]
 					.filter((s) => s !== null)
 					.map((s) => s.toString()),
 			};
