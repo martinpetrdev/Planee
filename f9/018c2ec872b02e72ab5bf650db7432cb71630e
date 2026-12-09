@@ -1,0 +1,46 @@
+shared/mobile-ui/src/shared/ScreenShell.tsx
+  h_e494102df73193 26
+shared/mobile-ui/src/android/components/base/FlexContainer.tsx
+  s_61387d3a98d6c3::t_85df0eab5f0d4d 19,23-35
+apps/mobile/src/components/ScreenLayout.tsx
+  h_e494102df73193 29
+shared/mobile-ui/src/android/index.ts
+  s_61387d3a98d6c3::t_1225dcf922d37e 13
+  h_e494102df73193 14
+apps/mobile/src/sheets/UpdateQuickNoteSheet.tsx
+  h_e494102df73193 8,131-132
+  s_61387d3a98d6c3::t_ef454c99566499 133-135
+shared/mobile-ui/src/android/components/IconWrapper.tsx
+  h_e494102df73193 1-29
+apps/mobile/src/app/protected/quick-notes/index.tsx
+  h_e494102df73193 14
+  s_61387d3a98d6c3::t_6f3adcae4aff08 9-13,15
+apps/mobile/src/components/quick-notes/QuickNoteList.tsx
+  s_61387d3a98d6c3::t_0139ff1a71fe86 4,6-11,50-51
+  s_61387d3a98d6c3::t_62dcf4bac6a277 2
+  s_61387d3a98d6c3::t_14ada4343f6990 3,20
+  s_61387d3a98d6c3::t_877d730c20b0a0 12
+  s_61387d3a98d6c3::t_93144db029271e 23,31-49,52-74
+  s_61387d3a98d6c3::t_1225dcf922d37e 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f9018c2ec872b02e72ab5bf650db7432cb71630e",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_61387d3a98d6c3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7897b44b-1d0a-47a3-96c5-e75f1f48fe4c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
