@@ -1,0 +1,28 @@
+apps/mobile/src/app/protected/tabs/tasks/index.tsx
+  s_61387d3a98d6c3::t_f22f01f5747885 9-13
+shared/mobile-ui/src/android/components/transitions/VisibilityTransition.tsx
+  s_61387d3a98d6c3::t_f22f01f5747885 14-17,19-21,29,49
+apps/mobile/src/components/quick-notes/UnprocessedQuickNotesCard.tsx
+  s_61387d3a98d6c3::t_f22f01f5747885 13-21,31-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ea24bbb63d69cca3e96c72d7ecf06a9915c96fc8",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_61387d3a98d6c3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7897b44b-1d0a-47a3-96c5-e75f1f48fe4c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
