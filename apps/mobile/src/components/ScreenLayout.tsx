@@ -26,7 +26,7 @@ export function ScreenLayout(props: IScreenLayoutProps) {
 
   return (
     <ScreenShell gradient={props.gradient}>
-      <FlexContainer direction={'column'}>
+      <FlexContainer direction={'column'} containerFill={'both'}>
         <UserAccountSheet
           trigger={(open) => (
             <ScreenHeader

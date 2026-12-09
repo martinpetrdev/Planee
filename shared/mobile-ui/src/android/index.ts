@@ -10,6 +10,8 @@ export * from "./components/base/SegmentedList.tsx";
 export * from "./components/base/Spacer.tsx";
 export * from "./components/base/Text.tsx";
 export * from "./components/ComponentHost.tsx";
+export * from "./components/IconBadge.tsx";
+export * from "./components/IconWrapper.tsx";
 export * from "./components/ScreenHeader.tsx";
 export * from "./components/Tabbar.tsx";
 export * from "./components/transitions/VisibilityTransition.tsx";

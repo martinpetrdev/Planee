@@ -23,6 +23,7 @@ export function ScreenShell(props: IScreenShellProps) {
 	return (
 		<SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
 			{props.gradient && (
+				// @ts-expect-error
 				<Svg style={StyleSheet.absoluteFill}>
 					<Defs>
 						<RadialGradient

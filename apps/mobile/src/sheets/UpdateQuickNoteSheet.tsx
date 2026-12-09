@@ -5,6 +5,7 @@ import {
   ButtonState,
   Dialog,
   FlexContainer,
+  IconWrapper,
   Input,
   Spacer,
   Text,
@@ -127,7 +128,11 @@ export function UpdateQuickNoteSheet(props: IUpdateQuickNoteSheetProps) {
                   onPress={() => openConfirmationDialog()}
                 >
                   <FlexContainer direction={'row'}>
-                    <IconTrash size={18} color={colorTheme.onError} />
+                    <IconWrapper
+                      icon={IconTrash}
+                      size={18}
+                      color={colorTheme.onError}
+                    />
                   </FlexContainer>
                 </Button>
 

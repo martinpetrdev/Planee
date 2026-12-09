@@ -6,7 +6,13 @@ import { ScreenLayout } from '@/components/ScreenLayout.tsx';
 export default function Screen() {
   return (
     <ScreenLayout title={'Quick notes'} gradient isSubscreen>
-      <FlexContainer direction={'column'} padding={16} paddingTop={8} gap={16}>
+      <FlexContainer
+        direction={'column'}
+        padding={16}
+        paddingTop={8}
+        gap={16}
+        containerFill={'both'}
+      >
         <QuickNoteList />
       </FlexContainer>
     </ScreenLayout>
