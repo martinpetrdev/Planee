@@ -10,7 +10,15 @@ import { router } from 'expo-router';
 
 import { QuickNoteRepository } from '@/repositories/QuickNoteRepository.ts';
 
-export function UnprocessedQuickNotesCard() {
+interface IUnprocessedQuickNotesCardProps {
+  /** Space below the card, collapses together with the card when it is hidden */
+  spacingAfter?: number;
+}
+
+// @ai/assisted(Claude Opus 5.5): Added spacingAfter so the gap below the card disappears with it instead of coming from the parent's gap.
+export function UnprocessedQuickNotesCard(
+  props: IUnprocessedQuickNotesCardProps,
+) {
   const colorTheme = useColorTheme();
 
   const repository = useReactiveRepository(QuickNoteRepository);
@@ -20,7 +28,10 @@ export function UnprocessedQuickNotesCard() {
 
   // TODO: Fix icons canceling click
   return (
-    <VisibilityTransition isVisible={repository.data.length > 0}>
+    <VisibilityTransition
+      isVisible={repository.data.length > 0}
+      paddingBottom={props.spacingAfter}
+    >
       <SegmentedListItem
         title={`${repository.data.length} unprocessed notes`}
         description={'Turn them into tasks'}

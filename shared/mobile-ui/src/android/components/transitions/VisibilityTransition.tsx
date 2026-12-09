@@ -11,8 +11,14 @@ import {
 	spring,
 } from "@expo/ui/jetpack-compose/modifiers";
 import { type PropsWithChildren, useEffect, useState } from "react";
+import {
+	getPaddingModifier,
+	type IPaddingModifier,
+} from "../../modifiers/padding.ts";
 
-interface IVisibilityTransitionProps extends PropsWithChildren {
+interface IVisibilityTransitionProps
+	extends PropsWithChildren,
+		IPaddingModifier {
 	isVisible: boolean;
 }
 
@@ -20,7 +26,7 @@ const DAMPING = 0.6;
 const STIFFNESS = 400;
 const bouncy = spring({ dampingRatio: DAMPING, stiffness: STIFFNESS });
 
-// @ai/created(Claude Opus 5.5): Notification-style entrance using bouncy springs on height (animateContentSize) and on translation and scale (animated graphicsLayer), without patching @expo/ui.
+// @ai/created(Claude Opus 5.5): Notification-style entrance using bouncy springs on height (animateContentSize) and on translation and scale (animated graphicsLayer), without patching @expo/ui. Padding sits inside the animated content so it collapses with it when hidden.
 export function VisibilityTransition(props: IVisibilityTransitionProps) {
 	const [isShown, setIsShown] = useState(false);
 
@@ -40,6 +46,7 @@ export function VisibilityTransition(props: IVisibilityTransitionProps) {
 			>
 				<Box
 					modifiers={[
+						...getPaddingModifier(props),
 						graphicsLayer({
 							translationY: animated(isShown ? 0 : -24, bouncy),
 							scaleX: animated(isShown ? 1 : 0.9, bouncy),
