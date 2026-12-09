@@ -5,7 +5,7 @@ type LookupObject<EntityType extends object> = Partial<{
 	[key in keyof EntityType]: EntityType[key];
 }>;
 
-interface IFindParams<EntityType extends object> {
+export interface IFindParams<EntityType extends object> {
 	where?: LookupObject<EntityType>;
 	limit: number;
 	cursor?: any | null;

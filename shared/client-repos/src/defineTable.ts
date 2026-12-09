@@ -68,6 +68,7 @@ export function defineTable<EntityType extends object>(
 				(key) => (entity as Record<string, any>)[key],
 			),
 		}),
+		// @ai/assisted(Claude Opus 5.5): Fixed the dangling AND in the WHERE clause when lookup is empty and there is no cursor.
 		select: (
 			lookup: ITableLookupParams<EntityType>,
 			limit: number,
@@ -77,6 +78,7 @@ export function defineTable<EntityType extends object>(
 
 			return {
 				sql: `SELECT * FROM ${name} WHERE ${[
+					"1=1",
 					...Object.keys(lookup).map((k) => `${k} = ?`),
 					cursor ? `${primaryKey} > ?` : null,
 				]
