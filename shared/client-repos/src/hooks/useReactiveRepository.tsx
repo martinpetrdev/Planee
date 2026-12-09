@@ -21,6 +21,7 @@ export function useReactiveRepository<
 
 	const [entities, setEntities] = useState<EntityType[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
+	const [isInitialLoading, setIsInitialLoading] = useState(true);
 
 	const refresh = useCallback(async () => {
 		setIsLoading(true);
@@ -29,12 +30,21 @@ export function useReactiveRepository<
 		setEntities(data ?? []);
 
 		setIsLoading(false);
+		setIsInitialLoading(false);
 	}, [instance?.find, options.lookup]);
 
 	// TODO: Load only when the screen is active (native tabs mount all, not only the active one)
 	useEffect(() => {
 		refresh();
-	}, [refresh]);
 
-	return { data: entities, isLoading };
+		const mutationEventCleanup = instance?.onMutation(() => {
+			refresh();
+		});
+
+		return () => {
+			mutationEventCleanup?.();
+		};
+	}, [refresh, instance]);
+
+	return { data: entities, isLoading, isInitialLoading };
 }

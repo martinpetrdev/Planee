@@ -5,6 +5,8 @@ type LookupObject<EntityType extends object> = Partial<{
 	[key in keyof EntityType]: EntityType[key];
 }>;
 
+type MutationEventCallback<EntityType extends object> = () => void;
+
 export interface IFindParams<EntityType extends object> {
 	where?: LookupObject<EntityType>;
 	limit: number;
@@ -17,6 +19,10 @@ type IFindOneParams<EntityType extends object> = Omit<
 >;
 
 export abstract class RepositoryPort<EntityType extends object> {
+	private readonly _mutationEventListeners = new Set<
+		MutationEventCallback<EntityType>
+	>();
+
 	protected constructor(
 		private readonly options: {
 			localStorage: LocalStoragePort;
@@ -37,18 +43,21 @@ ${this.options.tableDefinition.createTable().sql};
 		const cmd = this.options.tableDefinition.insert(entity);
 
 		await this.options.localStorage.evaluate(cmd.sql, ...cmd.params);
+		this.fireMutationEvent();
 	}
 
 	async remove(entity: EntityType): Promise<void> {
 		const cmd = this.options.tableDefinition.remove(entity);
 
 		await this.options.localStorage.evaluate(cmd.sql, ...cmd.params);
+		this.fireMutationEvent();
 	}
 
 	async update(entity: EntityType): Promise<void> {
 		const cmd = this.options.tableDefinition.update(entity);
 
 		await this.options.localStorage.evaluate(cmd.sql, ...cmd.params);
+		this.fireMutationEvent();
 	}
 
 	async findOne(
@@ -84,5 +93,19 @@ ${this.options.tableDefinition.createTable().sql};
 		);
 
 		console.log(result);
+	}
+
+	protected fireMutationEvent() {
+		this._mutationEventListeners.forEach((cb) => {
+			cb();
+		});
+	}
+
+	onMutation(cb: MutationEventCallback<EntityType>) {
+		this._mutationEventListeners.add(cb);
+
+		return () => {
+			this._mutationEventListeners.delete(cb);
+		};
 	}
 }

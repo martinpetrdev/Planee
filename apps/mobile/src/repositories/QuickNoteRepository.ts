@@ -31,6 +31,8 @@ interface IQuickNoteRepositoryItem {
 }
 
 export class QuickNoteRepository extends RepositoryPort<IQuickNoteRepositoryItem> {
+  public static readonly name = 'QuickNote';
+
   constructor() {
     super({
       localStorage: new SqliteRepositoryLocalStorage(),
