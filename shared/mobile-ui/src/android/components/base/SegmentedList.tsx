@@ -25,7 +25,9 @@ interface ISegmentedListItemProps extends PropsWithChildren {
 	title: string;
 	description?: string;
 	trailing?: ReactNode;
+	leading?: ReactNode;
 	onClick?: () => void;
+	containerColor?: string;
 	// Shape injected by segmented list
 	shape?: {
 		topStart: number;
@@ -43,13 +45,19 @@ export function SegmentedListItem(props: ISegmentedListItemProps) {
 
 	return (
 		<ListItem
-			colors={{ containerColor: materialColors.surfaceContainerHigh }}
+			colors={{
+				containerColor:
+					props.containerColor ?? materialColors.surfaceContainerHigh,
+			}}
 			modifiers={[
 				fillMaxWidth(),
 				clip(Shapes.RoundedCorner(props.shape ?? OUTER_RADIUS)),
 				props.onClick ? clickable(props.onClick) : null,
 			].filter((i) => !!i)}
 		>
+			{props.leading && (
+				<ListItem.LeadingContent>{props.leading}</ListItem.LeadingContent>
+			)}
 			<ListItem.HeadlineContent>
 				<Text>{props.title}</Text>
 			</ListItem.HeadlineContent>
