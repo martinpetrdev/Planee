@@ -6,6 +6,7 @@ export * from "./components/base/FlexContainer.tsx";
 export * from "./components/base/FloatingActionButton.tsx";
 export * from "./components/base/Image.tsx";
 export * from "./components/base/Input.tsx";
+export * from "./components/base/LazyList.tsx";
 export * from "./components/base/SegmentedList.tsx";
 export * from "./components/base/Spacer.tsx";
 export * from "./components/base/Text.tsx";

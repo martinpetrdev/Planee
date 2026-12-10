@@ -8,10 +8,11 @@ import {
   Text,
   useColorTheme,
 } from '@repo-shared/mobile-ui';
-import { IconExternalLink } from '@tabler/icons-react-native';
+import { IconChevronRight, IconExternalLink } from '@tabler/icons-react-native';
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { openURL } from 'expo-linking';
+import { router } from 'expo-router';
 import { useMMKVBoolean } from 'react-native-mmkv';
 
 import { ScreenLayout } from '@/components/ScreenLayout.tsx';
@@ -64,6 +65,17 @@ export default function Screen() {
                 />
               }
               onClick={() => openURL('https://github.com/martinpetrdev/Planee')}
+            />
+            <SegmentedListItem
+              title={'Open source licenses'}
+              trailing={
+                <IconWrapper
+                  icon={IconChevronRight}
+                  size={20}
+                  color={colorTheme.onSurfaceVariant}
+                />
+              }
+              onClick={() => router.push('/protected/settings/licenses')}
             />
           </SegmentedList>
         </FlexContainer>

@@ -32,6 +32,7 @@ export default {
     plugins: [
       'expo-router',
       './plugins/with-native-back-priority.js',
+      './plugins/with-oss-licenses.js',
       [
         'expo-splash-screen',
         {

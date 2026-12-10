@@ -80,14 +80,17 @@ export function SegmentedList(props: PropsWithChildren) {
 		<Column verticalArrangement={{ spacedBy: 2 }} modifiers={[fillMaxWidth()]}>
 			{items.map((child, i) =>
 				cloneElement(child as any, {
-					shape: {
-						topStart: i === 0 ? OUTER_RADIUS : INNER_RADIUS,
-						topEnd: i === 0 ? OUTER_RADIUS : INNER_RADIUS,
-						bottomStart: i === items.length - 1 ? OUTER_RADIUS : INNER_RADIUS,
-						bottomEnd: i === items.length - 1 ? OUTER_RADIUS : INNER_RADIUS,
-					},
+					shape: getSegmentShape(i, items.length),
 				}),
 			)}
 		</Column>
 	);
+}
+
+// @ai/created(Claude Opus 5.5): Extracted the segmented corner shape from SegmentedList so lists that render items themselves, like LazyList, share it.
+export function getSegmentShape(index: number, count: number) {
+	const top = index === 0 ? OUTER_RADIUS : INNER_RADIUS;
+	const bottom = index === count - 1 ? OUTER_RADIUS : INNER_RADIUS;
+
+	return { topStart: top, topEnd: top, bottomStart: bottom, bottomEnd: bottom };
 }

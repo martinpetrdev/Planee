@@ -67,7 +67,8 @@
     "lint": "expo lint",
     "format": "biome format --write",
     "check": "biome check --write",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "licenses": "node scripts/generate-licenses.mjs"
   },
   "private": true
 }
