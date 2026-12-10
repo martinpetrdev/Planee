@@ -2,12 +2,16 @@ import { useAuth } from '@repo-shared/mobile-auth';
 import {
   Button,
   FlexContainer,
+  IconWrapper,
   SegmentedList,
   SegmentedListItem,
   Text,
+  useColorTheme,
 } from '@repo-shared/mobile-ui';
+import { IconExternalLink } from '@tabler/icons-react-native';
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
+import { openURL } from 'expo-linking';
 import { useMMKVBoolean } from 'react-native-mmkv';
 
 import { ScreenLayout } from '@/components/ScreenLayout.tsx';
@@ -17,6 +21,8 @@ import { MmkvKey } from '@/types/MmkvKey.ts';
 const { commit, channel } = Constants.expoConfig?.extra ?? {};
 
 export default function Screen() {
+  const colorTheme = useColorTheme();
+
   const [devEnabled, setDevEnabled] = useMMKVBoolean(
     MmkvKey.SettingsDeveloperModeEnabled,
   );
@@ -47,6 +53,17 @@ export default function Screen() {
             <SegmentedListItem
               title={'Channel'}
               trailing={<Text>{commit}</Text>}
+            />
+            <SegmentedListItem
+              title={'Source code (AGPL-3)'}
+              trailing={
+                <IconWrapper
+                  icon={IconExternalLink}
+                  color={colorTheme.onSurfaceVariant}
+                  size={20}
+                />
+              }
+              onClick={() => openURL('https://github.com/martinpetrdev/Planee')}
             />
           </SegmentedList>
         </FlexContainer>
