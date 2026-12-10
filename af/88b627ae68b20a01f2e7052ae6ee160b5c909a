@@ -1,0 +1,20 @@
+shared/database/prisma/user.prisma
+  h_e494102df73193 4-5,19-20
+shared/database/prisma/sync.prisma
+  h_e494102df73193 1-38
+shared/database/prisma/migrations/20261210221922_add_migration_sequences_to_quick_note_and_user/migration.sql
+  h_e494102df73193 1-12
+shared/database/prisma/migrations/20261210224522_add_sync_commit_and_client_entities/migration.sql
+  h_e494102df73193 1-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "af88b627ae68b20a01f2e7052ae6ee160b5c909a",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
