@@ -1,0 +1,37 @@
+shared/mobile-auth/src/oidc.ts
+  s_07b2e329e67f48::t_156285891582be 161-164,166-171,175,178,181-187,189-190
+  h_e494102df73193 2,110-111,113
+  s_07b2e329e67f48::t_24061e60156f39 9
+  s_07b2e329e67f48::t_ff14c285a10c91 151
+  s_07b2e329e67f48::t_7b95961a4411a2 87,89-96,103,105,107-109,114-115,119,124-133,147
+  s_07b2e329e67f48::t_efe13f5032d2cb 112
+shared/mobile-auth/src/context.tsx
+  s_07b2e329e67f48::t_f50eedfb3e793a 109-111,117
+  s_07b2e329e67f48::t_460b7becab58db 85,87,90-91,93-94,97-102,105-108,112-116
+  s_07b2e329e67f48::t_4fabae47b4fa82 176,179
+  s_07b2e329e67f48::t_6115516128d24b 17
+shared/mobile-auth/src/session.ts
+  s_07b2e329e67f48::t_3feb62486103f3 2
+  h_e494102df73193 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "91df33eecd87754a42860746b0995ec26f53f59c",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_07b2e329e67f48": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9deb919f-6110-43bf-b42c-852c72098b74",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
