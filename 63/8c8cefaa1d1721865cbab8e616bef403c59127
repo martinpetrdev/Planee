@@ -1,0 +1,50 @@
+shared/contracts/package.json
+  s_da75b517ecce9e::t_ac4e36852f8717 15
+shared/mobile-utils/package.json
+  s_da75b517ecce9e::t_ac4e36852f8717 15
+shared/client-repos/package.json
+  s_da75b517ecce9e::t_ac4e36852f8717 15
+README.md
+  h_e494102df73193 2,4-12
+  s_da75b517ecce9e::t_b82e3e0edd9d76 3
+shared/mobile-ui/package.json
+  s_da75b517ecce9e::t_ac4e36852f8717 15
+shared/mobile-auth/package.json
+  s_da75b517ecce9e::t_ac4e36852f8717 15
+libs/nestjs-scalar/package.json
+  s_da75b517ecce9e::t_ac4e36852f8717 15
+shared/configuration/package.json
+  s_da75b517ecce9e::t_ac4e36852f8717 15
+LICENSE
+  h_e494102df73193 1-661
+apps/mobile/src/app/protected/settings/index.tsx
+  h_e494102df73193 5,9,11,14,24-25,57-66
+  s_da75b517ecce9e::t_1a91c096079087 67
+shared/api-client/package.json
+  s_da75b517ecce9e::t_ac4e36852f8717 15
+shared/server-auth/package.json
+  s_da75b517ecce9e::t_ac4e36852f8717 19
+shared/database/package.json
+  s_da75b517ecce9e::t_ac4e36852f8717 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "638c8cefaa1d1721865cbab8e616bef403c59127",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_da75b517ecce9e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d31c4ee3-9aa1-4684-b976-0cb254fd009f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
