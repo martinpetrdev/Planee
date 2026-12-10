@@ -5,8 +5,7 @@ shared/mobile-utils/package.json
 shared/client-repos/package.json
   s_da75b517ecce9e::t_ac4e36852f8717 15
 README.md
-  h_e494102df73193 2,4-12
-  s_da75b517ecce9e::t_b82e3e0edd9d76 3
+  h_e494102df73193 2-12
 shared/mobile-ui/package.json
   s_da75b517ecce9e::t_ac4e36852f8717 15
 shared/mobile-auth/package.json
@@ -18,8 +17,7 @@ shared/configuration/package.json
 LICENSE
   h_e494102df73193 1-661
 apps/mobile/src/app/protected/settings/index.tsx
-  h_e494102df73193 5,9,11,14,24-25,57-66
-  s_da75b517ecce9e::t_1a91c096079087 67
+  h_e494102df73193 5,9,11,14,24-25,57-67
 shared/api-client/package.json
   s_da75b517ecce9e::t_ac4e36852f8717 15
 shared/server-auth/package.json
