@@ -1,10 +1,12 @@
 import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store";
+import type { IoidcUserInfo } from "./oidc.ts";
 
 interface ISession {
 	accessToken: string;
 	refreshToken: string;
 	idToken: string;
 	expiresAt: string;
+	user?: IoidcUserInfo | undefined; // Last fetched profile, kept for offline startup
 }
 
 export class SessionStore {

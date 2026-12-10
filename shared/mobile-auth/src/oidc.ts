@@ -1,11 +1,12 @@
 import { EventEmitter } from "@repo-shared/mobile-utils";
-import axios from "axios";
+import axios, { isAxiosError } from "axios";
 import {
 	type DiscoveryDocument,
 	fetchDiscoveryAsync,
 	makeRedirectUri,
 	refreshAsync,
 	revokeAsync,
+	TokenError,
 	type TokenResponse,
 } from "expo-auth-session";
 import { openAuthSessionAsync } from "expo-web-browser";
@@ -83,26 +84,53 @@ export class OidcClient extends EventEmitter<OidcClientEvent> {
 		};
 	}
 
+	// @ai/assisted(Claude Opus 5.5): Split "session rejected" (returns null, clears the session) from "server unreachable" (throws, session kept for offline use) and cached the profile.
 	public async fetchUser(): Promise<IoidcUserInfo | null> {
+		const token = await this.getToken();
+		if (!token) {
+			if (await this.sessionStore.get())
+				throw new Error("OIDC server unreachable, token refresh failed");
+
+			return null;
+		}
+
 		const endpoint = (await this.getDiscoveryDocument()).userInfoEndpoint;
 		if (!endpoint) throw new Error("OIDC endpoint not discovered");
 
 		const response = await axios
 			.get(endpoint, {
 				headers: {
-					Authorization: `Bearer ${await this.getToken()}`,
+					Authorization: `Bearer ${token}`,
 				},
+				timeout: 10_000,
 			})
-			.catch((_) => {
-				return null;
+			.catch(async (e) => {
+				if (isAxiosError(e) && e.response?.status === 401) {
+					await this.sessionStore.clear();
+					console.log("Authentication failed, session destroyed");
+
+					return null;
+				}
+
+				throw e;
 			});
 		if (!response?.data) return null;
 
-		return {
+		const user: IoidcUserInfo = {
 			id: response.data.sub,
 			email: response.data.email || null,
 			name: response.data.name || null,
 		};
+
+		const session = await this.sessionStore.get();
+		if (session) await this.sessionStore.save({ ...session, user });
+
+		return user;
+	}
+
+	// @ai/created(Claude Opus 5.5): Returns the profile saved by the last successful fetchUser, used while offline.
+	public async getCachedUser(): Promise<IoidcUserInfo | null> {
+		return (await this.sessionStore.get())?.user ?? null;
 	}
 
 	public async saveTokens(tokens: TokenResponse) {
@@ -116,9 +144,11 @@ export class OidcClient extends EventEmitter<OidcClientEvent> {
 			expiresAt: String(
 				Date.now() + tokens.expiresIn * 1000 - this.options.gracePeriod,
 			),
+			user: (await this.sessionStore.get())?.user,
 		});
 	}
 
+	// @ai/assisted(Claude Opus 5.5): Replaced the refresh promise that never settled on failure with a shared refresh() call reset in finally.
 	public async getToken(): Promise<string | null> {
 		const session = await this.sessionStore.get();
 		if (!session) return null;
@@ -128,30 +158,36 @@ export class OidcClient extends EventEmitter<OidcClientEvent> {
 
 		// Refresh if not valid
 		if (!session.refreshToken) return null;
-		if (this.refreshPromise) return await this.refreshPromise; // Wait for result if already refreshing
-
-		// biome-ignore lint/suspicious/noAsyncPromiseExecutor: This is fine
-		this.refreshPromise = new Promise(async (resolve) => {
-			const freshTokens = await refreshAsync(
-				{
-					clientId: this.options.clientId,
-					refreshToken: session.refreshToken,
-				},
-				await this.getDiscoveryDocument(),
-			).catch(() => null);
-			if (!freshTokens) {
-				// Failed, clear the session and resolve with null
-				await this.sessionStore.clear();
-				return null;
-			}
-
-			await this.saveTokens(freshTokens);
-
-			resolve(freshTokens.accessToken ?? null);
+		// Concurrent callers share one refresh
+		this.refreshPromise ??= this.refresh(session.refreshToken).finally(() => {
 			this.refreshPromise = null;
 		});
 
 		return await this.refreshPromise;
+	}
+
+	// @ai/created(Claude Opus 5.5): Refresh that always settles and clears the session only when Keycloak rejects the refresh token, not on network errors.
+	private async refresh(refreshToken: string): Promise<string | null> {
+		try {
+			const freshTokens = await refreshAsync(
+				{
+					clientId: this.options.clientId,
+					refreshToken,
+				},
+				await this.getDiscoveryDocument(),
+			);
+			await this.saveTokens(freshTokens);
+
+			return freshTokens.accessToken;
+		} catch (e) {
+			// TokenError = the server answered with an OAuth error (e.g. invalid_grant), anything else = unreachable
+			if (e instanceof TokenError) {
+				await this.sessionStore.clear();
+				console.log("Authentication failed, session destroyed");
+			}
+
+			return null;
+		}
 	}
 
 	public async logout() {

@@ -14,6 +14,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { AppState } from "react-native";
 import { type IoidcUserInfo, OidcClient } from "./oidc.ts";
 
 interface IAuthContextValue {
@@ -81,22 +82,39 @@ export function AuthProvider(props: IAuthProviderProps) {
 		[props, request, promptAsync],
 	);
 
+	// @ai/assisted(Claude Opus 5.5): Signs in from the cached profile first, then validates online; an unreachable server keeps the cached user, a rejected session logs out.
 	const fetchInfo = useCallback(async () => {
-		if (fetchingInfo.current || !discovery) return;
+		if (fetchingInfo.current) return;
 		fetchingInfo.current = true;
 
-		const userInfo = await oidcClient.fetchUser();
-		if (!userInfo) {
-			setIsAuthenticated(false);
-			setUserInfo(null);
-		} else {
+		const cachedUser = await oidcClient.getCachedUser();
+		if (cachedUser) {
 			setIsAuthenticated(true);
-			setUserInfo(userInfo);
+			setUserInfo(cachedUser);
+			setIsLoading(false);
 		}
+
+		const userInfo = await oidcClient
+			.fetchUser()
+			.catch(() => oidcClient.getCachedUser());
+		setIsAuthenticated(!!userInfo);
+		setUserInfo(userInfo);
 
 		setIsLoading(false);
 		fetchingInfo.current = false;
-	}, [discovery, oidcClient]);
+	}, [oidcClient]);
+
+	// @ai/created(Claude Opus 5.5): Re-validates the session whenever the app returns to the foreground, so an expired session is noticed once back online.
+	useEffect(() => {
+		// Signed-in only, so it doesn't race the code exchange when the login browser closes
+		if (!isAuthenticated) return;
+
+		const subscription = AppState.addEventListener("change", (state) => {
+			if (state === "active") void fetchInfo();
+		});
+
+		return () => subscription.remove();
+	}, [isAuthenticated, fetchInfo]);
 
 	const invalidateAndRefetch = useCallback(async () => {
 		// Invalidate current state and refetch the user
@@ -155,10 +173,10 @@ export function AuthProvider(props: IAuthProviderProps) {
 	}, [isExchangePending, exchange]);
 
 	useEffect(() => {
-		if (fetchingInfo.current || !discovery || isExchangePending) return;
+		if (fetchingInfo.current || isExchangePending) return;
 
 		void fetchInfo();
-	}, [discovery, isExchangePending, fetchInfo]);
+	}, [isExchangePending, fetchInfo]);
 
 	return (
 		<AuthContext.Provider
