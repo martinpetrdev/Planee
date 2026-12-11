@@ -41,6 +41,19 @@ export class DbQuickNoteRepository extends QuickNoteRepositoryPort {
     return entities.map((entity) => this.prismaToDomainModel(entity));
   }
 
+  async findByIds(userId: string, ids: string[]): Promise<ExistingQuickNote[]> {
+    const entities = await this.db.quickNote.findMany({
+      where: {
+        userId: userId,
+        id: {
+          in: ids,
+        },
+      },
+    });
+
+    return entities.map((entity) => this.prismaToDomainModel(entity));
+  }
+
   async update(updatedQuickNote: UpdatedQuickNote): Promise<ExistingQuickNote> {
     const updatedEntity = await this.db.quickNote.update({
       data: {

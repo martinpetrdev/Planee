@@ -13,6 +13,10 @@ export abstract class QuickNoteRepositoryPort {
   abstract update(
     updatedQuickNote: UpdatedQuickNote,
   ): Promise<ExistingQuickNote>;
+  abstract findByIds(
+    userId: string,
+    ids: string[],
+  ): Promise<ExistingQuickNote[]>;
   abstract delete(
     selectors: IQuickNoteRepositoryDeletionSelectors,
   ): Promise<void>;

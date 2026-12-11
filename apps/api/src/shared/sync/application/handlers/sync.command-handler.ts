@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { SyncMutationType } from '@repo-shared/contracts';
+import { SyncEntityType, SyncMutationType } from '@repo-shared/contracts';
 import { Commit, CommitType, PatchBuilder } from '@repo-shared/sync-protocol';
 
 import { NewSyncCommit } from '../../domain/models/new.sync-commit.ts';
@@ -7,12 +7,14 @@ import { SyncCommitRepositoryPort } from '../../ports/sync-commit-repository.por
 import { UserSyncSeqRepositoryPort } from '../../ports/user-sync-seq-repository.port.ts';
 import { RecordSyncCommitCommand } from '../commands/record-sync-commit.command.ts';
 import { SyncCommand } from '../commands/sync.command.ts';
+import { SyncEntitySourceRegistry } from '../sync-entity-source.registry.ts';
 
 @Injectable()
 export class SyncCommandHandler {
   constructor(
     private readonly userSyncSeqRepository: UserSyncSeqRepositoryPort,
     private readonly syncCommitRepository: SyncCommitRepositoryPort,
+    private readonly entitySourceRegistry: SyncEntitySourceRegistry,
   ) {}
 
   // TODO: Add distributed lock/unit of work with locking (to prevent race conditions)
@@ -50,6 +52,7 @@ export class SyncCommandHandler {
 
     // Create a patch pack
     const pack = new PatchBuilder(
+      command.userId,
       commits.map(
         (commit) =>
           new Commit({
@@ -57,9 +60,15 @@ export class SyncCommandHandler {
             commitType: this.mutationTypeToCommitType(commit.mutationType!),
           }),
       ),
+      {
+        [SyncEntityType.QuickNote]: (userId: string, ids: string[]) =>
+          this.entitySourceRegistry
+            .get(SyncEntityType.QuickNote)!
+            .findByIds(userId, ids),
+      },
     );
 
-    return pack.generate(seq);
+    return await pack.generate(seq);
   }
 
   private mutationTypeToCommitType(mutationType: SyncMutationType) {
