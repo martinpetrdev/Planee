@@ -1,8 +1,14 @@
-import { Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, SerializeOptions } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@repo-libs/nestjs-scalar';
-import { ApiVersion } from '@repo-shared/contracts';
-import { PatchBuilder } from '@repo-shared/sync-protocol';
+import {
+  ApiVersion,
+  type Sync,
+  SyncResponseSchema,
+  SyncSchema,
+} from '@repo-shared/contracts';
+import { User } from '@repo-shared/server-auth';
 
+import { SyncCommand } from '../application/commands/sync.command.ts';
 import { SyncCommandHandler } from '../application/handlers/sync.command-handler.ts';
 
 @Controller({
@@ -17,7 +23,18 @@ export class SyncController {
   @ApiOperation({
     summary: 'Applies and retrieves a diff',
   })
-  async post() {
-    return new PatchBuilder([]).generate();
+  @SerializeOptions({
+    schema: SyncResponseSchema,
+  })
+  async post(
+    @User('id') userId: string,
+    @Body({ schema: SyncSchema }) dto: Sync,
+  ) {
+    return await this.handler.sync(
+      new SyncCommand({
+        userId,
+        baseSeq: dto.baseSeq,
+      }),
+    );
   }
 }

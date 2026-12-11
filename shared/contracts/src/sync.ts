@@ -5,4 +5,5 @@ export enum SyncEntityType {
 export enum SyncMutationType {
 	QuickNoteCreate = "quickNote.create",
 	QuickNoteUpdate = "quickNote.update",
+	QuickNoteDelete = "quickNote.delete",
 }

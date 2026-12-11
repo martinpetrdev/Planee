@@ -32,6 +32,24 @@ export class DbSyncCommitRepository extends SyncCommitRepositoryPort {
     return this.prismaToDomainModel(entity);
   }
 
+  async findSeqRange(
+    userId: string,
+    startSeq: bigint,
+    endSeq: bigint,
+  ): Promise<ExistingSyncCommit[]> {
+    const entities = await this.db.syncCommit.findMany({
+      where: {
+        userId,
+        seq: {
+          gt: startSeq,
+          lte: endSeq,
+        },
+      },
+    });
+
+    return entities.map((entity) => this.prismaToDomainModel(entity));
+  }
+
   private prismaToDomainModel(model: SyncCommit) {
     return ExistingSyncCommit.fromPersistence({
       ...model,

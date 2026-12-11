@@ -3,4 +3,9 @@ import { NewSyncCommit } from '../domain/models/new.sync-commit.ts';
 
 export abstract class SyncCommitRepositoryPort {
   abstract insert(commit: NewSyncCommit): Promise<ExistingSyncCommit>;
+  abstract findSeqRange(
+    userId: string,
+    startSeq: bigint,
+    endSeq: bigint,
+  ): Promise<ExistingSyncCommit[]>;
 }

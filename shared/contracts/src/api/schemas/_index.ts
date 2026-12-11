@@ -4,4 +4,6 @@ export * from "./keys/McpKeyResponse.schema.ts";
 export * from "./quick-notes/CreateQuickNote.schema.ts";
 export * from "./quick-notes/QuickNoteResponse.schema.ts";
 export * from "./quick-notes/UpdateQuickNote.schema.ts";
+export * from "./sync/Sync.schema.ts";
+export * from "./sync/SyncResponse.schema.ts";
 export * from "./users/DetailedUserResponse.schema.ts";

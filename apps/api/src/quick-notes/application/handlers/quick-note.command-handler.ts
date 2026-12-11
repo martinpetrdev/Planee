@@ -39,7 +39,7 @@ export class QuickNoteCommandHandler {
         entityType: SyncEntityType.QuickNote,
         mutationType: SyncMutationType.QuickNoteCreate,
         clientId: null,
-        args: {},
+        args: insertedEntity.toObject(),
       }),
     );
 
@@ -103,6 +103,17 @@ export class QuickNoteCommandHandler {
       .catch(() => {
         throw new QuickNoteNotFoundException(command.id);
       });
+
+    await this.sync.record(
+      new RecordSyncCommitCommand({
+        userId: command.userId,
+        entityId: command.id,
+        entityType: SyncEntityType.QuickNote,
+        mutationType: SyncMutationType.QuickNoteDelete,
+        clientId: null,
+        args: {},
+      }),
+    );
 
     await this.events.publish(
       new QuickNoteDeletedEvent({
