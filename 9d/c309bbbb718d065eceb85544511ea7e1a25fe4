@@ -1,0 +1,43 @@
+shared/contracts/src/api/schemas/sync/Sync.schema.ts
+  h_e494102df73193 1-8
+shared/sync-protocol/src/patch/Patch.ts
+  h_e494102df73193 1-8,11-17,22-26
+  h_e494102df73193 10,18,21,27
+apps/api/src/shared/sync/infrastructure/db-sync-commit.repository.ts
+  h_e494102df73193 35-52
+shared/contracts/src/api/schemas/sync/SyncResponse.schema.ts
+  h_e494102df73193 1-16
+shared/sync-protocol/src/commit/Commit.ts
+  h_e494102df73193 3-8,16,20-43
+shared/sync-protocol/src/patch/PatchBuilder.ts
+  h_e494102df73193 1-2,8-21,23-24,29-117
+apps/api/src/quick-notes/application/handlers/quick-note.command-handler.ts
+  h_e494102df73193 42,107-117
+shared/contracts/src/api/schemas/_index.ts
+  h_e494102df73193 7-8
+apps/api/src/shared/sync/ports/sync-commit-repository.port.ts
+  h_e494102df73193 6-10
+shared/contracts/src/sync.ts
+  h_e494102df73193 8
+apps/api/src/shared/sync/application/handlers/sync.command-handler.ts
+  h_e494102df73193 2-3,9,39-71
+  h_e494102df73193 72
+apps/api/src/shared/sync/presentation/sync.controller.ts
+  h_e494102df73193 1,4-7,9,11,26-27,30-31,33-37
+  h_e494102df73193 3,8,28-29,32,38
+shared/sync-protocol/src/index.ts
+  h_e494102df73193 1-2
+apps/api/src/shared/sync/application/commands/sync.command.ts
+  h_e494102df73193 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9dc309bbbb718d065eceb85544511ea7e1a25fe4",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
