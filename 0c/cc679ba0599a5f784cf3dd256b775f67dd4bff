@@ -1,0 +1,16 @@
+shared/sync-protocol/src/patch/PatchBuilder.ts
+  h_e494102df73193 83,97,129,134
+shared/sync-protocol/src/patch/Patch.ts
+  h_e494102df73193 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0ccc679ba0599a5f784cf3dd256b775f67dd4bff",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
