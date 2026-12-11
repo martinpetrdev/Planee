@@ -1,0 +1,6 @@
+import { ExistingSyncCommit } from '../domain/models/existing.sync-commit.ts';
+import { NewSyncCommit } from '../domain/models/new.sync-commit.ts';
+
+export abstract class SyncCommitRepositoryPort {
+  abstract insert(commit: NewSyncCommit): Promise<ExistingSyncCommit>;
+}

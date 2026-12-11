@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { SyncEntityType, SyncMutationType } from '@repo-shared/contracts';
 
 import { EventDispatcher } from '../../../shared/events/application/event.dispatcher.ts';
+import { RecordSyncCommitCommand } from '../../../shared/sync/application/commands/record-sync-commit.command.ts';
+import { SyncCommandHandler } from '../../../shared/sync/application/handlers/sync.command-handler.ts';
 import { QuickNoteNotFoundException } from '../../domain/exceptions/quick-note-not-found.exception.ts';
 import { NewQuickNote } from '../../domain/models/new.quick-note.ts';
 import { UpdatedQuickNote } from '../../domain/models/updated.quick-note.ts';
@@ -18,6 +21,7 @@ export class QuickNoteCommandHandler {
   constructor(
     private readonly repository: QuickNoteRepositoryPort,
     private readonly events: EventDispatcher,
+    private readonly sync: SyncCommandHandler,
   ) {}
 
   public async handleCreate(command: CreateQuickNoteCommand) {
@@ -25,6 +29,17 @@ export class QuickNoteCommandHandler {
       NewQuickNote.create({
         text: command.text,
         userId: command.userId,
+      }),
+    );
+
+    await this.sync.record(
+      new RecordSyncCommitCommand({
+        userId: command.userId,
+        entityId: insertedEntity.id,
+        entityType: SyncEntityType.QuickNote,
+        mutationType: SyncMutationType.QuickNoteCreate,
+        clientId: null,
+        args: {},
       }),
     );
 
@@ -54,6 +69,20 @@ export class QuickNoteCommandHandler {
       .catch(() => {
         throw new QuickNoteNotFoundException(command.id);
       });
+
+    await this.sync.record(
+      new RecordSyncCommitCommand({
+        userId: command.userId,
+        entityId: updatedEntity.id,
+        entityType: SyncEntityType.QuickNote,
+        mutationType: SyncMutationType.QuickNoteUpdate,
+        clientId: null,
+        args: {
+          text: updatedEntity.text,
+          updatedAt: updatedEntity.updatedAt,
+        },
+      }),
+    );
 
     await this.events.publish(
       new QuickNoteUpdatedEvent({

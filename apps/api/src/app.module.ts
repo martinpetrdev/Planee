@@ -14,6 +14,7 @@ import { KeysModule } from './keys/keys.module.ts';
 import { QuickNotesModule } from './quick-notes/quick-notes.module.ts';
 import { CryptoModule } from './shared/crypto/crypto.module.ts';
 import { EventsModule } from './shared/events/events.module.ts';
+import { SyncModule } from './shared/sync/sync.module.ts';
 import { UsersModule } from './users/users.module.ts';
 
 const ApiModules = [HealthModule, UsersModule, QuickNotesModule, KeysModule];
@@ -26,6 +27,7 @@ const ApiModules = [HealthModule, UsersModule, QuickNotesModule, KeysModule];
     }),
     EventsModule,
     CryptoModule,
+    SyncModule,
     // @ai/assisted(Claude Opus 5.5): Wired MCP key auth through the token verifier adapter and exempted the endpoint from the global JWT guard.
     McpModule.forRoot({
       name: 'planee',

@@ -1,0 +1,61 @@
+import { Injectable } from '@nestjs/common';
+import { SyncEntityType, SyncMutationType } from '@repo-shared/contracts';
+import {
+  Database,
+  SyncEntityType as PrismaSyncEntityType,
+  SyncCommit,
+} from '@repo-shared/database';
+
+import { ExistingSyncCommit } from '../domain/models/existing.sync-commit.ts';
+import { NewSyncCommit } from '../domain/models/new.sync-commit.ts';
+import { SyncCommitRepositoryPort } from '../ports/sync-commit-repository.port.ts';
+
+@Injectable()
+export class DbSyncCommitRepository extends SyncCommitRepositoryPort {
+  constructor(private readonly db: Database) {
+    super();
+  }
+
+  async insert(commit: NewSyncCommit): Promise<ExistingSyncCommit> {
+    const entity = await this.db.syncCommit.create({
+      data: {
+        seq: commit.seq,
+        entityType: this.domainToPrismaEntityType(commit.entityType),
+        entityId: commit.entityId,
+        clientId: commit.clientId,
+        userId: commit.userId,
+        mutationType: commit.mutationType,
+        args: commit.args,
+      },
+    });
+
+    return this.prismaToDomainModel(entity);
+  }
+
+  private prismaToDomainModel(model: SyncCommit) {
+    return ExistingSyncCommit.fromPersistence({
+      ...model,
+      entityType: this.prismaToDomainEntityType(model.entityType),
+      mutationType: this.prismaToDomainMutationType(model.mutationType),
+      args: model.args as Record<string, any>,
+    });
+  }
+
+  private domainToPrismaEntityType(type: SyncEntityType) {
+    return {
+      [SyncEntityType.QuickNote]: PrismaSyncEntityType.QuickNote,
+    }[type];
+  }
+
+  private prismaToDomainEntityType(type: PrismaSyncEntityType) {
+    return {
+      [PrismaSyncEntityType.QuickNote]: SyncEntityType.QuickNote,
+    }[type];
+  }
+
+  private prismaToDomainMutationType(type: string | null) {
+    if (type === null) return null;
+
+    return type as SyncMutationType;
+  }
+}

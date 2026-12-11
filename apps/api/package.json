@@ -31,6 +31,7 @@
     "@repo-shared/contracts": "workspace:*",
     "@repo-shared/database": "workspace:*",
     "@repo-shared/server-auth": "workspace:*",
+    "@repo-shared/sync-protocol": "workspace:*",
     "ioredis": "^6.0.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
