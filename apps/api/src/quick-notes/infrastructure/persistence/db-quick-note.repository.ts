@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { Database, QuickNote } from '@repo-shared/database';
+import { Prisma, QuickNote } from '@repo-shared/database';
 
+import { UnitOfWorkPort } from '../../../shared/ports/unit-of-work.port.ts';
 import { ExistingQuickNote } from '../../domain/models/existing.quick-note.ts';
 import { NewQuickNote } from '../../domain/models/new.quick-note.ts';
 import { UpdatedQuickNote } from '../../domain/models/updated.quick-note.ts';
@@ -11,8 +12,12 @@ import {
 
 @Injectable()
 export class DbQuickNoteRepository extends QuickNoteRepositoryPort {
-  constructor(private readonly db: Database) {
+  constructor(private readonly uow: UnitOfWorkPort) {
     super();
+  }
+
+  private get db() {
+    return this.uow.getClient<Prisma.TransactionClient>();
   }
 
   async insert(newQuickNote: NewQuickNote): Promise<ExistingQuickNote> {

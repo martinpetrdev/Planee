@@ -13,8 +13,12 @@ export class DbUnitOfWork extends UnitOfWorkPort {
     super();
   }
 
-  get client(): Prisma.TransactionClient {
+  private get client(): Prisma.TransactionClient {
     return this.asyncLocalStorage.getStore() ?? this.db;
+  }
+
+  public getClient<T>(): T {
+    return this.client as any;
   }
 
   async execute<T>(work: () => Promise<T>): Promise<T> {

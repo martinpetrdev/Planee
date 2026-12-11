@@ -1,19 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import { SyncEntityType, SyncMutationType } from '@repo-shared/contracts';
 import {
-  Database,
+  Prisma,
   SyncEntityType as PrismaSyncEntityType,
   SyncCommit,
 } from '@repo-shared/database';
 
+import { UnitOfWorkPort } from '../../ports/unit-of-work.port.ts';
 import { ExistingSyncCommit } from '../domain/models/existing.sync-commit.ts';
 import { NewSyncCommit } from '../domain/models/new.sync-commit.ts';
 import { SyncCommitRepositoryPort } from '../ports/sync-commit-repository.port.ts';
 
 @Injectable()
 export class DbSyncCommitRepository extends SyncCommitRepositoryPort {
-  constructor(private readonly db: Database) {
+  constructor(private readonly uow: UnitOfWorkPort) {
     super();
+  }
+
+  private get db() {
+    return this.uow.getClient<Prisma.TransactionClient>();
   }
 
   async insert(commit: NewSyncCommit): Promise<ExistingSyncCommit> {

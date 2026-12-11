@@ -1,12 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import { Database } from '@repo-shared/database';
+import { Prisma } from '@repo-shared/database';
 
+import { UnitOfWorkPort } from '../../ports/unit-of-work.port.ts';
 import { UserSyncSeqRepositoryPort } from '../ports/user-sync-seq-repository.port.ts';
 
 @Injectable()
 export class DbUserSyncSeqRepository extends UserSyncSeqRepositoryPort {
-  constructor(private readonly db: Database) {
+  constructor(private readonly uow: UnitOfWorkPort) {
     super();
+  }
+
+  private get db() {
+    return this.uow.getClient<Prisma.TransactionClient>();
   }
 
   async get(userId: string): Promise<bigint | null> {
