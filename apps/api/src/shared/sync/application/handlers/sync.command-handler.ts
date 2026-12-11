@@ -39,7 +39,7 @@ export class SyncCommandHandler {
   async sync(command: SyncCommand) {
     // Get users current seq
     const seq = await this.getSeq(command.userId);
-    if (!seq) throw new Error('No user'); // TODO: Actual error
+    if (seq === null) throw new Error('No user'); // TODO: Actual error
 
     // Get all commits between baseSeq and seq
     const commits = await this.syncCommitRepository.findSeqRange(
