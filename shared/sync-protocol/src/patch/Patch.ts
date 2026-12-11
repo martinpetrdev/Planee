@@ -1,8 +1,7 @@
 import type { SyncEntityType } from "@repo-shared/contracts";
 
 export enum PatchType {
-	Create = "create",
-	Update = "update",
+	Upsert = "upsert",
 	Delete = "delete",
 }
 

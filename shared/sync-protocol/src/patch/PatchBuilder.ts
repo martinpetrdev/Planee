@@ -80,7 +80,7 @@ export class PatchBuilder {
 				return this.getDeletePatch(createCommit);
 
 			// biome-ignore lint/style/noNonNullAssertion: Already checked that length >= 1
-			return this.getCreatePatch(createCommit, entities[0]!);
+			return this.getUpsertPatch(createCommit, entities[0]!);
 		}
 
 		if (!oneUpdate) return null;
@@ -94,7 +94,7 @@ export class PatchBuilder {
 			return this.getDeletePatch(oneUpdate);
 
 		// biome-ignore lint/style/noNonNullAssertion: Already checked that length >= 1
-		return this.getUpdatePatch(oneUpdate, entities[0]!);
+		return this.getUpsertPatch(oneUpdate, entities[0]!);
 	}
 
 	/**
@@ -126,25 +126,12 @@ export class PatchBuilder {
 		});
 	}
 
-	private getCreatePatch(
+	private getUpsertPatch(
 		commit: Commit,
 		entity: { id: string } & Record<string, any>,
 	) {
 		return new Patch({
-			type: PatchType.Create,
-			entityType: commit.entityType,
-			entityId: commit.entityId,
-			clientId: commit.clientId,
-			body: entity,
-		});
-	}
-
-	private getUpdatePatch(
-		commit: Commit,
-		entity: { id: string } & Record<string, any>,
-	) {
-		return new Patch({
-			type: PatchType.Update,
+			type: PatchType.Upsert,
 			entityType: commit.entityType,
 			entityId: commit.entityId,
 			clientId: commit.clientId,
