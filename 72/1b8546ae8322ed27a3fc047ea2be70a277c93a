@@ -1,0 +1,14 @@
+apps/api/src/shared/sync/application/handlers/sync.command-handler.ts
+  h_e494102df73193 42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "721b8546ae8322ed27a3fc047ea2be70a277c93a",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
