@@ -1,0 +1,32 @@
+apps/api/src/shared/ports/unit-of-work.port.ts
+  h_e494102df73193 2
+apps/api/src/shared/sync/infrastructure/db-user-sync-seq.repository.ts
+  h_e494102df73193 2,4,9,13-14
+  h_e494102df73193 15-16
+apps/api/src/quick-notes/application/handlers/quick-note.command-handler.ts
+  h_e494102df73193 5,23,30-31,48-50,67-68,71-75,79-81,88,94,108-109,128
+  h_e494102df73193 32-36,38-47,69-70,76-78,83-87,89-90,92,95,110-116,118-127
+apps/api/src/quick-notes/infrastructure/persistence/db-quick-note.repository.ts
+  h_e494102df73193 2,4,15,19-22
+apps/api/src/shared/sync/infrastructure/db-sync-commit.repository.ts
+  h_e494102df73193 4,9,16,20-21
+  h_e494102df73193 22-23
+apps/api/src/shared/unit-of-work.module.ts
+  h_e494102df73193 1-16
+apps/api/src/shared/infrastructure/db.unit-of-work.ts
+  h_e494102df73193 16,20-21
+  h_e494102df73193 22-23
+apps/api/src/app.module.ts
+  h_e494102df73193 18,29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3453ec4aab6c970ed82904e4d7ffceef640e319b",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
