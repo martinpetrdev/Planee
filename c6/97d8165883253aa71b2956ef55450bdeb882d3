@@ -1,0 +1,35 @@
+shared/sync-protocol/src/patch/PatchBuilder.ts
+  s_07b2e329e67f48::t_a42ebc169cca75 49
+  s_07b2e329e67f48::t_cdb774c10e0c71 1,6-7,14
+  h_e494102df73193 21,23,25-40,42-48,50-61,85-99,102,111
+apps/api/src/shared/sync/infrastructure/db-sync-commit.repository.ts
+  h_e494102df73193 53-55
+shared/sync-protocol/src/index.ts
+  s_07b2e329e67f48::t_02fb90759e067b 2
+apps/api/src/shared/sync/application/handlers/sync.command-handler.ts
+  s_07b2e329e67f48::t_02fb90759e067b 2-7,76,82,85-89,151-152,154-163,174
+  h_e494102df73193 153
+shared/sync-protocol/src/mutation/syncMutations.ts
+  s_07b2e329e67f48::t_6808ede07d89d6 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c697d8165883253aa71b2956ef55450bdeb882d3",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_07b2e329e67f48": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9deb919f-6110-43bf-b42c-852c72098b74",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
