@@ -1,0 +1,54 @@
+apps/api/src/quick-notes/application/commands/delete-quick-note.command.ts
+  h_e494102df73193 4,17-19
+  s_07b2e329e67f48::t_b122f1be69c739 20
+apps/api/src/quick-notes/application/commands/update-quick-note.command.ts
+  h_e494102df73193 5,22-24
+  s_07b2e329e67f48::t_a3f10a553ee86b 25
+apps/api/src/quick-notes/presentation/quick-note.mcp.ts
+  h_e494102df73193 55,77,97
+apps/api/src/quick-notes/application/entity-mutators/quick-note.entity-mutator.ts
+  h_e494102df73193 6-7,33-34,36,41-42,49,52-53,57,68,70,72-73,76-77
+  s_07b2e329e67f48::t_c69b17156b0a65 5,8,31-32,35,56
+apps/api/src/shared/sync/application/handlers/sync.command-handler.ts
+  s_07b2e329e67f48::t_7cfd78bce247aa 19-20
+  h_e494102df73193 5,10,22,51,54,89,106,113-118,120-126,129,140,142-149,152-160,164-169,172-191,202-206
+  s_07b2e329e67f48::t_ae6606bbb895c1 119,131-133
+  s_07b2e329e67f48::t_05964673cd3591 112
+  s_07b2e329e67f48::t_7f6631c7fcaafd 1
+  s_07b2e329e67f48::t_e166765ba4be1d 127-128,130,134
+  s_07b2e329e67f48::t_629870e4f24e66 139,150-151,161-163,170,207-209
+apps/api/src/shared/sync/ports/sync-commit-repository.port.ts
+  h_e494102df73193 1-2,13,15-16
+  s_07b2e329e67f48::t_21b384c6ef1273 14,17-18
+apps/api/src/shared/sync/infrastructure/db-sync-commit.repository.ts
+  h_e494102df73193 58-77
+apps/api/src/quick-notes/presentation/quick-note.controller.ts
+  h_e494102df73193 75,97,115
+apps/api/src/quick-notes/application/commands/create-quick-note.command.ts
+  h_e494102df73193 5,22-24
+  s_07b2e329e67f48::t_3281cce127a92f 25
+apps/api/src/shared/sync/ports/sync-entity-mutator.port.ts
+  h_e494102df73193 3-8,14,16,20,22,26-28
+  s_07b2e329e67f48::t_aae4c5a5519035 9,23-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f6c81c6a493f4df64738f6af5373d49a7e7f2d38",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_07b2e329e67f48": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9deb919f-6110-43bf-b42c-852c72098b74",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
