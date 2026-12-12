@@ -1,0 +1,54 @@
+apps/api/src/shared/sync/sync.module.ts
+  h_e494102df73193 4,6,9,26-28,31,36-37
+  h_e494102df73193 29,34-35,38
+apps/api/src/quick-notes/application/commands/create-quick-note.command.ts
+  h_e494102df73193 2,10-12
+  h_e494102df73193 13
+apps/api/src/quick-notes/domain/models/new.quick-note.ts
+  h_e494102df73193 5,9-12,17
+  h_e494102df73193 4,6
+apps/api/src/quick-notes/application/handlers/quick-note.command-handler.ts
+  h_e494102df73193 33
+apps/api/src/shared/sync/ports/sync-entity-mutator.port.ts
+  h_e494102df73193 1-14
+apps/api/src/shared/sync/application/sync-entity-mutator.registry.ts
+  h_e494102df73193 1-18
+apps/api/src/shared/sync/presentation/sync.controller.ts
+  h_e494102df73193 37-38
+apps/api/src/shared/sync/domain/models/new.sync-client.ts
+  h_e494102df73193 1-9
+apps/api/src/quick-notes/quick-notes.module.ts
+  h_e494102df73193 4-5,24-26
+  h_e494102df73193 27
+apps/api/src/shared/sync/application/handlers/sync.command-handler.ts
+  h_e494102df73193 5,7,11-12,20,22,47-53,86-138
+  h_e494102df73193 139-140
+apps/api/src/shared/sync/application/commands/sync.command.ts
+  h_e494102df73193 1-34,38-39,52-59
+apps/api/src/quick-notes/infrastructure/persistence/db-quick-note.repository.ts
+  h_e494102df73193 26
+apps/api/src/shared/sync/domain/models/base.sync-client.ts
+  h_e494102df73193 1-16
+apps/api/src/shared/sync/domain/models/existing.sync-client.ts
+  h_e494102df73193 1-30
+apps/api/src/quick-notes/application/entity-mutators/quick-note.entity-mutator.ts
+  h_e494102df73193 1-67
+shared/contracts/src/api/schemas/sync/Sync.schema.ts
+  h_e494102df73193 2-4,6-18,23-49
+  h_e494102df73193 5,21-22
+apps/api/src/shared/sync/ports/sync-client-repository.port.ts
+  h_e494102df73193 1-7
+apps/api/src/shared/sync/infrastructure/db-sync-client.repository.ts
+  h_e494102df73193 1-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a325fbab2f4d14dec6ebb90787e997ba344e2f74",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
