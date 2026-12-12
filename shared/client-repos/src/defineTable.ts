@@ -21,7 +21,6 @@ type ITableLookupParams<EntityType extends object> = {
 
 export interface ITableDefinition {
 	dropTable(): IExecutableSQL;
-	createTable(): IExecutableSQL;
 	insert(entity: any): IExecutableSQL;
 	select(
 		lookup: ITableLookupParams<any>,
@@ -47,15 +46,6 @@ export function defineTable<EntityType extends object>(
 	return {
 		dropTable: () => ({
 			sql: `DROP TABLE ${name}`,
-			params: [],
-		}),
-		createTable: () => ({
-			sql: `CREATE TABLE IF NOT EXISTS ${name} (${Object.entries(fieldDefs)
-				.map(
-					([name, def]) =>
-						`${name} ${def.type} ${def.isPrimaryKey ? "PRIMARY KEY" : ""} ${def.nullable ? "" : "NOT NULL"}`,
-				)
-				.join(", ")})`,
 			params: [],
 		}),
 		insert: (entity: EntityType) => ({

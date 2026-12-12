@@ -5,7 +5,7 @@ import {
   useRepositoryManager,
 } from '@repo-shared/client-repos';
 
-import { SqliteRepositoryLocalStorage } from '@/SqliteRepositoryLocalStorage.ts';
+import { SharedSqliteLocalStorage } from '@/SqliteRepositoryLocalStorage.ts';
 
 const quickNoteTable = defineTable('QuickNote', {
   id: {
@@ -35,7 +35,7 @@ export class QuickNoteRepository extends RepositoryPort<IQuickNoteRepositoryItem
 
   constructor() {
     super({
-      localStorage: new SqliteRepositoryLocalStorage(),
+      localStorage: SharedSqliteLocalStorage,
       tableDefinition: quickNoteTable,
     });
   }

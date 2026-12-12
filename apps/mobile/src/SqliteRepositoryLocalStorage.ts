@@ -1,14 +1,57 @@
 import { LocalStoragePort } from '@repo-shared/client-repos';
-import { openDatabaseAsync, SQLiteDatabase } from 'expo-sqlite';
+import {
+  deleteDatabaseAsync,
+  openDatabaseAsync,
+  SQLiteDatabase,
+} from 'expo-sqlite';
+
+import { SqliteMigrations } from '@/SqliteMigrations.ts';
 
 export class SqliteRepositoryLocalStorage extends LocalStoragePort {
-  private _db: SQLiteDatabase | null = null;
+  private _db: Promise<SQLiteDatabase> | null = null;
+  private _migrationPromise: Promise<void> | null = null;
 
+  // @ai/assisted(Claude Opus 5.5): Cached the open promise so concurrent callers share one connection.
   private async getDatabase() {
-    if (!this._db)
-      this._db = await openDatabaseAsync('planee-repository-localstorage');
+    this._db ??= openDatabaseAsync('planee-repository-localstorage');
 
-    return this._db!;
+    return await this._db;
+  }
+
+  async wipe() {
+    if (this._db) await (await this._db).closeAsync();
+    await deleteDatabaseAsync('planee-repository-localstorage');
+
+    this._db = null;
+    this._migrationPromise = null;
+
+    await this.applyMigrations();
+  }
+
+  async applyMigrations() {
+    this._migrationPromise ??= this.migrate();
+
+    return await this._migrationPromise;
+  }
+
+  // @ai/assisted(Claude Opus 5.5): Moved migrations out of a Promise constructor so errors reject instead of hanging.
+  private async migrate() {
+    const db = await this.getDatabase();
+    const { user_version } = (await db.getFirstAsync<{
+      user_version: number;
+    }>('PRAGMA user_version'))!;
+    if (user_version >= SqliteMigrations.length) return; // Everything applied
+
+    let version = user_version;
+    for (const migration of SqliteMigrations.slice(
+      user_version,
+      SqliteMigrations.length,
+    )) {
+      await db.withTransactionAsync(async () => {
+        await db.execAsync(migration);
+        await db.runAsync(`PRAGMA user_version = ${++version}`);
+      });
+    }
   }
 
   async evaluate(sql: string, ...args: any[]): Promise<void> {
@@ -29,3 +72,5 @@ export class SqliteRepositoryLocalStorage extends LocalStoragePort {
     return await db.getAllAsync(sql, ...args);
   }
 }
+
+export const SharedSqliteLocalStorage = new SqliteRepositoryLocalStorage();

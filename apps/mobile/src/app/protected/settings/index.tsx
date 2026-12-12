@@ -17,6 +17,7 @@ import { useMMKVBoolean } from 'react-native-mmkv';
 
 import { ScreenLayout } from '@/components/ScreenLayout.tsx';
 import { useQuickNoteRepository } from '@/repositories/QuickNoteRepository.ts';
+import { SharedSqliteLocalStorage } from '@/SqliteRepositoryLocalStorage.ts';
 import { MmkvKey } from '@/types/MmkvKey.ts';
 
 const { commit, channel } = Constants.expoConfig?.extra ?? {};
@@ -88,6 +89,10 @@ export default function Screen() {
                 onClick={async () =>
                   console.log(await auth.$oidcClient.getToken())
                 }
+              />
+              <SegmentedListItem
+                title={'Wipe local database'}
+                onClick={async () => await SharedSqliteLocalStorage.wipe()}
               />
               <SegmentedListItem
                 title={'Disable developer mode'}

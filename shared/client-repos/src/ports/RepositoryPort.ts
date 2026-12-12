@@ -31,12 +31,8 @@ export abstract class RepositoryPort<EntityType extends object> {
 	) {}
 
 	async ensureCreated(): Promise<void> {
-		await this.options.localStorage.evaluateRaw(`
-PRAGMA journal_mode = WAL;
-
-${this.options.tableDefinition.dropTable().sql /* TODO: Remove after adding migrations */};
-${this.options.tableDefinition.createTable().sql};
-`);
+		await this.options.localStorage.evaluateRaw(`PRAGMA journal_mode = WAL;`);
+		await this.options.localStorage.applyMigrations();
 	}
 
 	async insert(entity: EntityType): Promise<void> {
