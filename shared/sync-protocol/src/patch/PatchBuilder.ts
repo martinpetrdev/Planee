@@ -1,31 +1,64 @@
+import type { SyncEntityType } from "@repo-shared/contracts";
 import { type Commit, CommitType } from "../commit/Commit.ts";
 import { Patch, PatchType } from "./Patch.ts";
 import { PatchPack } from "./PatchPack.ts";
 
-type EntitySource = (
-	userId: string,
+type EntityLookup = (
+	entityType: SyncEntityType,
 	ids: string[],
 ) => Promise<({ id: string } & Record<string, any>)[]>;
 
 export class PatchBuilder {
 	constructor(
-		private readonly userId: string,
 		private readonly commits: Commit[],
-		private readonly lookupFunctions: Record<string, EntitySource>,
+		private readonly lookup: EntityLookup,
 	) {}
 
 	public async generate(newSeq: bigint) {
 		const commitsByEntityId = this.sortCommitsByEntityIds(this.commits);
 		const commitedEntityIds = commitsByEntityId.keys();
 
-		const patches: Patch[] = [];
+		const lookedUpEntities = await this.lookupEntities(this.commits);
 
+		const patches: Patch[] = [];
 		for (const commitedEntityId of commitedEntityIds) {
-			const patch = await this.generatePatchForEntity(
-				// biome-ignore lint/style/noNonNullAssertion: We loop over the keys, so it must be there
-				commitsByEntityId.get(commitedEntityId)!,
+			const ownCommits = commitsByEntityId.get(commitedEntityId);
+			if (!ownCommits) continue;
+
+			// biome-ignore lint/style/noNonNullAssertion: First item must be there, we just checked there is at least one
+			const firstCommit = ownCommits[0]!;
+			// biome-ignore lint/style/noNonNullAssertion: Last item must be there, because there is at least one
+			const lastCommit = ownCommits[ownCommits.length - 1]!;
+			const entityRow =
+				lookedUpEntities[firstCommit.entityType]?.[firstCommit.entityId];
+
+			// We don't need to check for create, because create yields
+			// the same upsert as update. Create + delete in the same diff
+			// yields delete, because it's harmless when it's useless, but
+			// can prevent duplicate entities on client
+			const hasDelete = ownCommits.some(
+				(commit) => commit.type === CommitType.Delete,
 			);
-			if (patch) patches.push(patch);
+			if (hasDelete || !entityRow)
+				patches.push(
+					new Patch({
+						type: PatchType.Delete,
+						entityType: firstCommit.entityType,
+						entityId: firstCommit.entityId,
+						clientId: lastCommit.clientId,
+						body: {},
+					}),
+				);
+			else
+				patches.push(
+					new Patch({
+						type: PatchType.Upsert,
+						entityType: firstCommit.entityType,
+						entityId: firstCommit.entityId,
+						clientId: lastCommit.clientId,
+						body: entityRow,
+					}),
+				);
 		}
 
 		const pack = new PatchPack({
@@ -49,52 +82,24 @@ export class PatchBuilder {
 		return output;
 	}
 
-	// TODO: Remove code duplicity
-	private async generatePatchForEntity(commits: Commit[]) {
-		if (commits.length === 0) return null;
+	private async lookupEntities(commits: Commit[]) {
+		const uniqueTypes = [...new Set(commits.map((c) => c.entityType))];
 
-		const deleteCommit = commits.find(
-			(commit) => commit.type === CommitType.Delete,
-		);
-		const createCommit = commits.find(
-			(commit) => commit.type === CommitType.Create,
-		);
-		const updateCommits = commits.filter(
-			(commit) => commit.type === CommitType.Update,
-		);
-		const oneUpdate = updateCommits[0];
+		const output: Partial<
+			Record<SyncEntityType, Record<string, Record<string, any>>>
+		> = {};
+		for (const type of uniqueTypes) {
+			const uniqueIds = [
+				...new Set(
+					commits.filter((c) => c.entityType === type).map((c) => c.entityId),
+				),
+			];
 
-		// If there is create and delete, we don't need to do anything
-		if (createCommit && deleteCommit) return null;
-
-		// If there is a delete, we can ignore everything else
-		if (deleteCommit) return this.getDeletePatch(deleteCommit);
-
-		// If there is a create, apply all updates and return create
-		if (createCommit) {
-			const entities = await this.lookupFunctions[createCommit.entityType]?.(
-				this.userId,
-				[createCommit.entityId],
-			);
-			if (!entities || entities.length === 0)
-				return this.getDeletePatch(createCommit);
-
-			// biome-ignore lint/style/noNonNullAssertion: Already checked that length >= 1
-			return this.getUpsertPatch(createCommit, entities[0]!);
+			const entities = await this.lookup(type, uniqueIds);
+			output[type] = Object.fromEntries(entities.map((e) => [e.id, e]));
 		}
 
-		if (!oneUpdate) return null;
-
-		// If there are only updates, apply them
-		const entities = await this.lookupFunctions[oneUpdate.entityType]?.(
-			this.userId,
-			[oneUpdate.entityId],
-		);
-		if (!entities || entities.length === 0)
-			return this.getDeletePatch(oneUpdate);
-
-		// biome-ignore lint/style/noNonNullAssertion: Already checked that length >= 1
-		return this.getUpsertPatch(oneUpdate, entities[0]!);
+		return output;
 	}
 
 	/**
@@ -103,6 +108,7 @@ export class PatchBuilder {
 	 * @param commits
 	 * @private
 	 */
+	// TODO: Remove, this is dead code
 	private joinUpdateCommits(commits: Commit[]) {
 		const result: Record<string, any> = {};
 		const sortedCommits = commits.sort((a, b) => (a.seq < b.seq ? -1 : 1));
@@ -114,28 +120,5 @@ export class PatchBuilder {
 		}
 
 		return result;
-	}
-
-	private getDeletePatch(commit: Commit) {
-		return new Patch({
-			type: PatchType.Delete,
-			entityType: commit.entityType,
-			entityId: commit.entityId,
-			clientId: commit.clientId,
-			body: {},
-		});
-	}
-
-	private getUpsertPatch(
-		commit: Commit,
-		entity: { id: string } & Record<string, any>,
-	) {
-		return new Patch({
-			type: PatchType.Upsert,
-			entityType: commit.entityType,
-			entityId: commit.entityId,
-			clientId: commit.clientId,
-			body: entity,
-		});
 	}
 }

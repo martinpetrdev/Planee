@@ -1,6 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { SyncEntityType, SyncMutationType } from '@repo-shared/contracts';
-import { Commit, CommitType, PatchBuilder } from '@repo-shared/sync-protocol';
+import {
+  Commit,
+  CommitType,
+  PatchBuilder,
+  syncMutations,
+} from '@repo-shared/sync-protocol';
 
 import { UnitOfWorkPort } from '../../../ports/unit-of-work.port.ts';
 import { NewSyncClient } from '../../domain/models/new.sync-client.ts';
@@ -69,27 +73,26 @@ export class SyncCommandHandler {
     );
 
     // Create a patch pack
+    // @ai/assisted(Claude Opus 5.5): Resolved entity sources from the registry instead of a hardcoded map.
     const pack = new PatchBuilder(
-      command.userId,
       commits.map(
         (commit) =>
           new Commit({
             ...commit.toObject(),
-            commitType: this.mutationTypeToCommitType(commit.mutationType!),
+            commitType: syncMutations[commit.mutationType!].commitType,
           }),
       ),
-      {
-        [SyncEntityType.QuickNote]: (userId: string, ids: string[]) =>
-          this.entitySourceRegistry
-            .get(SyncEntityType.QuickNote)!
-            .findByIds(userId, ids),
+      (entityType, ids) => {
+        const source = this.entitySourceRegistry.get(entityType);
+        if (!source) throw new Error(`No sync entity source for ${entityType}`);
+
+        return source.findByIds(command.userId, ids);
       },
     );
 
     return { ...(await pack.generate(seq)), lastMutationId };
   }
 
-  // TODO: Add conflict check
   private async applyMutations(
     clientId: string,
     userId: string,
@@ -145,27 +148,19 @@ export class SyncCommandHandler {
     mutation: MutationArray[number],
     conflict: IConflict,
   ) {
-    switch (mutation.type) {
-      case SyncMutationType.QuickNoteCreate:
-        await this.entityMutatorRegistry
-          .get(SyncEntityType.QuickNote)
-          ?.insert(userId, clientId, mutation.args, conflict);
-        break;
+    // @ai/assisted(Claude Opus 5.5): Dispatched by commit type through the registry so new entity types need no handler changes.
+    const { entityType, commitType } = syncMutations[mutation.type];
 
-      case SyncMutationType.QuickNoteUpdate:
-        await this.entityMutatorRegistry
-          .get(SyncEntityType.QuickNote)
-          ?.update(userId, clientId, mutation.args, conflict);
-        break;
+    const mutator = this.entityMutatorRegistry.get(entityType);
+    if (!mutator) throw new Error(`No sync entity mutator for ${entityType}`);
 
-      case SyncMutationType.QuickNoteDelete:
-        await this.entityMutatorRegistry
-          .get(SyncEntityType.QuickNote)
-          ?.delete(userId, clientId, mutation.args.id, conflict);
-        break;
-
-      default:
-        throw new Error('Invalid mutation type');
+    switch (commitType) {
+      case CommitType.Create:
+        return mutator.insert(userId, clientId, mutation.args, conflict);
+      case CommitType.Update:
+        return mutator.update(userId, clientId, mutation.args, conflict);
+      case CommitType.Delete:
+        return mutator.delete(userId, clientId, mutation.args.id, conflict);
     }
   }
 
@@ -176,7 +171,7 @@ export class SyncCommandHandler {
   ): Promise<IConflict> {
     const commits = await this.syncCommitRepository.findForEntitySinceSeq(
       userId,
-      this.mutationToEntityType(mutation.type),
+      syncMutations[mutation.type].entityType,
       mutation.args.id,
       mutation.baseSeq,
     );
@@ -189,22 +184,6 @@ export class SyncCommandHandler {
       conflict: foreignCommits.length !== 0,
       commits: foreignCommits,
     };
-  }
-
-  private mutationTypeToCommitType(mutationType: SyncMutationType) {
-    return {
-      [SyncMutationType.QuickNoteCreate]: CommitType.Create,
-      [SyncMutationType.QuickNoteUpdate]: CommitType.Update,
-      [SyncMutationType.QuickNoteDelete]: CommitType.Delete,
-    }[mutationType];
-  }
-
-  private mutationToEntityType(mutationType: SyncMutationType) {
-    return {
-      [SyncMutationType.QuickNoteCreate]: SyncEntityType.QuickNote,
-      [SyncMutationType.QuickNoteUpdate]: SyncEntityType.QuickNote,
-      [SyncMutationType.QuickNoteDelete]: SyncEntityType.QuickNote,
-    }[mutationType];
   }
 
   private async getSeq(userId: string) {

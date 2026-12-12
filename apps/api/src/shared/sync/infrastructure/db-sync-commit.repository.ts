@@ -50,6 +50,9 @@ export class DbSyncCommitRepository extends SyncCommitRepositoryPort {
           lte: endSeq,
         },
       },
+      orderBy: {
+        seq: 'asc',
+      },
     });
 
     return entities.map((entity) => this.prismaToDomainModel(entity));

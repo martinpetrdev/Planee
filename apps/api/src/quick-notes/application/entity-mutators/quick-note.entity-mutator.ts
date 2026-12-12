@@ -84,7 +84,6 @@ export class QuickNoteEntityMutator
           id: string;
           text: string;
         }),
-        syncConflict: conflict,
       }),
     );
   }
