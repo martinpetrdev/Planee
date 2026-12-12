@@ -1,11 +1,13 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { SyncEntityType, SyncMutationType } from '@repo-shared/contracts';
 import { Commit, CommitType, PatchBuilder } from '@repo-shared/sync-protocol';
 
+import { UnitOfWorkPort } from '../../../ports/unit-of-work.port.ts';
 import { NewSyncClient } from '../../domain/models/new.sync-client.ts';
 import { NewSyncCommit } from '../../domain/models/new.sync-commit.ts';
 import { SyncClientRepositoryPort } from '../../ports/sync-client-repository.port.ts';
 import { SyncCommitRepositoryPort } from '../../ports/sync-commit-repository.port.ts';
+import { IConflict } from '../../ports/sync-entity-mutator.port.ts';
 import { UserSyncSeqRepositoryPort } from '../../ports/user-sync-seq-repository.port.ts';
 import { RecordSyncCommitCommand } from '../commands/record-sync-commit.command.ts';
 import { MutationArray, SyncCommand } from '../commands/sync.command.ts';
@@ -14,7 +16,10 @@ import { SyncEntitySourceRegistry } from '../sync-entity-source.registry.ts';
 
 @Injectable()
 export class SyncCommandHandler {
+  private readonly logger = new Logger(SyncCommandHandler.name);
+
   constructor(
+    private readonly uow: UnitOfWorkPort,
     private readonly userSyncSeqRepository: UserSyncSeqRepositoryPort,
     private readonly syncCommitRepository: SyncCommitRepositoryPort,
     private readonly syncClientRepository: SyncClientRepositoryPort,
@@ -43,9 +48,10 @@ export class SyncCommandHandler {
     };
   }
 
+  // TODO: Make sure mutator's events are not sent until transaction commits
   async sync(command: SyncCommand) {
     // Apply mutations
-    await this.applyMutations(
+    const lastMutationId = await this.applyMutations(
       command.clientId,
       command.userId,
       command.mutations,
@@ -80,7 +86,7 @@ export class SyncCommandHandler {
       },
     );
 
-    return await pack.generate(seq);
+    return { ...(await pack.generate(seq)), lastMutationId };
   }
 
   // TODO: Add conflict check
@@ -97,45 +103,92 @@ export class SyncCommandHandler {
       }),
     );
 
-    let lastMutationId: number | undefined;
+    let lastMutationId: number = client.lastMutationId;
 
     // Apply all mutations that were not yet applied
     for (const mutation of mutations.sort((a, b) => (a.id < b.id ? -1 : 1))) {
       if (mutation.id <= client.lastMutationId) continue; // Already applied
 
-      switch (mutation.type) {
-        case SyncMutationType.QuickNoteCreate:
-          await this.entityMutatorRegistry
-            .get(SyncEntityType.QuickNote)
-            ?.insert(userId, mutation.args);
-          break;
+      // @ai/assisted(Claude Opus 5.5): Persisted lastMutationId for failed mutations so they are not resent forever, and fixed it lagging one mutation behind.
+      await this.uow
+        .execute(async () => {
+          const conflict = await this.detectConflict(
+            userId,
+            clientId,
+            mutation,
+          );
 
-        case SyncMutationType.QuickNoteUpdate:
-          await this.entityMutatorRegistry
-            .get(SyncEntityType.QuickNote)
-            ?.update(userId, mutation.args);
-          break;
+          await this.applyMutation(userId, clientId, mutation, conflict);
 
-        case SyncMutationType.QuickNoteDelete:
-          await this.entityMutatorRegistry
-            .get(SyncEntityType.QuickNote)
-            ?.delete(userId, mutation.args.id);
-          break;
+          // Update client last mutation id
+          client.lastMutationId = mutation.id;
+          await this.syncClientRepository.update(client);
+        })
+        .catch(async (error) => {
+          this.logger.error(`Mutation ${mutation.id} failed`, error);
 
-        default:
-          throw new Error('Invalid mutation type');
-      }
+          client.lastMutationId = mutation.id;
+          await this.uow.execute(() =>
+            this.syncClientRepository.update(client),
+          );
+        });
 
       lastMutationId = mutation.id;
     }
 
-    if (lastMutationId === undefined) return client.lastMutationId;
+    return lastMutationId;
+  }
 
-    // Update client last mutation id
-    client.lastMutationId = lastMutationId;
-    const updatedClient = await this.syncClientRepository.update(client);
+  private async applyMutation(
+    userId: string,
+    clientId: string,
+    mutation: MutationArray[number],
+    conflict: IConflict,
+  ) {
+    switch (mutation.type) {
+      case SyncMutationType.QuickNoteCreate:
+        await this.entityMutatorRegistry
+          .get(SyncEntityType.QuickNote)
+          ?.insert(userId, clientId, mutation.args, conflict);
+        break;
 
-    return updatedClient.lastMutationId;
+      case SyncMutationType.QuickNoteUpdate:
+        await this.entityMutatorRegistry
+          .get(SyncEntityType.QuickNote)
+          ?.update(userId, clientId, mutation.args, conflict);
+        break;
+
+      case SyncMutationType.QuickNoteDelete:
+        await this.entityMutatorRegistry
+          .get(SyncEntityType.QuickNote)
+          ?.delete(userId, clientId, mutation.args.id, conflict);
+        break;
+
+      default:
+        throw new Error('Invalid mutation type');
+    }
+  }
+
+  private async detectConflict(
+    userId: string,
+    clientId: string,
+    mutation: MutationArray[number],
+  ): Promise<IConflict> {
+    const commits = await this.syncCommitRepository.findForEntitySinceSeq(
+      userId,
+      this.mutationToEntityType(mutation.type),
+      mutation.args.id,
+      mutation.baseSeq,
+    );
+
+    const foreignCommits = commits.filter(
+      (commit) => commit.clientId !== clientId,
+    );
+
+    return {
+      conflict: foreignCommits.length !== 0,
+      commits: foreignCommits,
+    };
   }
 
   private mutationTypeToCommitType(mutationType: SyncMutationType) {
@@ -143,6 +196,14 @@ export class SyncCommandHandler {
       [SyncMutationType.QuickNoteCreate]: CommitType.Create,
       [SyncMutationType.QuickNoteUpdate]: CommitType.Update,
       [SyncMutationType.QuickNoteDelete]: CommitType.Delete,
+    }[mutationType];
+  }
+
+  private mutationToEntityType(mutationType: SyncMutationType) {
+    return {
+      [SyncMutationType.QuickNoteCreate]: SyncEntityType.QuickNote,
+      [SyncMutationType.QuickNoteUpdate]: SyncEntityType.QuickNote,
+      [SyncMutationType.QuickNoteDelete]: SyncEntityType.QuickNote,
     }[mutationType];
   }
 

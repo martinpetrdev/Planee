@@ -2,7 +2,10 @@ import { Injectable, OnModuleInit } from '@nestjs/common';
 import { SyncEntityType } from '@repo-shared/contracts';
 
 import { SyncEntityMutatorRegistry } from '../../../shared/sync/application/sync-entity-mutator.registry.ts';
-import { SyncEntityMutatorPort } from '../../../shared/sync/ports/sync-entity-mutator.port.ts';
+import {
+  IConflict,
+  SyncEntityMutatorPort,
+} from '../../../shared/sync/ports/sync-entity-mutator.port.ts';
 import { CreateQuickNoteCommand } from '../commands/create-quick-note.command.ts';
 import { DeleteQuickNoteCommand } from '../commands/delete-quick-note.command.ts';
 import { UpdateQuickNoteCommand } from '../commands/update-quick-note.command.ts';
@@ -25,23 +28,33 @@ export class QuickNoteEntityMutator
   onModuleInit(): any {
     this.registry.register(this);
   }
+  async delete(
+    userId: string,
+    clientId: string,
+    entityId: string,
+  ): Promise<void> {
+    // Conflict resolution not needed
 
-  async delete(userId: string, entityId: string): Promise<void> {
     await this.handler.handleDelete(
       new DeleteQuickNoteCommand({
         id: entityId,
-        userId: userId,
+        userId,
+        clientId,
       }),
     );
   }
 
   async insert(
     userId: string,
+    clientId: string,
     entity: { id: string } & Record<string, any>,
   ): Promise<void> {
+    // Conflicts cannot happen
+
     await this.handler.handleCreate(
       new CreateQuickNoteCommand({
-        userId: userId,
+        userId,
+        clientId,
         ...(entity as {
           id: string;
           text: string;
@@ -52,11 +65,16 @@ export class QuickNoteEntityMutator
 
   async update(
     userId: string,
+    clientId: string,
     entity: { id: string } & Record<string, any>,
+    conflict: IConflict,
   ): Promise<void> {
+    // TODO: Conflict resolution
+
     await this.handler.handleUpdate(
       new UpdateQuickNoteCommand({
-        userId: userId,
+        userId,
+        clientId,
         ...(entity as {
           id: string;
           text: string;

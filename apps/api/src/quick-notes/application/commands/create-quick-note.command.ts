@@ -2,6 +2,7 @@ interface ICreateQuickNoteCommandDto {
   id?: string;
   userId: string;
   text: string;
+  clientId: string | null;
 }
 
 export class CreateQuickNoteCommand {
@@ -17,5 +18,9 @@ export class CreateQuickNoteCommand {
 
   public get userId() {
     return this.dto.userId;
+  }
+
+  public get clientId() {
+    return this.dto.clientId;
   }
 }

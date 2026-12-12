@@ -52,6 +52,7 @@ export class QuickNoteMcp {
       new CreateQuickNoteCommand({
         userId: userId,
         text: dto.text,
+        clientId: null,
       }),
     );
 
@@ -73,6 +74,7 @@ export class QuickNoteMcp {
     const entity = await this.handler.handleUpdate(
       new UpdateQuickNoteCommand({
         userId,
+        clientId: null,
         ...dto,
       }),
     );
@@ -92,6 +94,7 @@ export class QuickNoteMcp {
       new DeleteQuickNoteCommand({
         userId,
         id: dto.id,
+        clientId: null,
       }),
     );
   }

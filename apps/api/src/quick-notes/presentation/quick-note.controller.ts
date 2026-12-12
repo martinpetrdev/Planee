@@ -72,6 +72,7 @@ export class QuickNoteController {
       new CreateQuickNoteCommand({
         ...dto,
         userId,
+        clientId: null,
       }),
     );
   }
@@ -93,6 +94,7 @@ export class QuickNoteController {
         ...dto,
         id: quickNoteId,
         userId,
+        clientId: null,
       }),
     );
   }
@@ -110,6 +112,7 @@ export class QuickNoteController {
       new DeleteQuickNoteCommand({
         id: quickNoteId,
         userId,
+        clientId: null,
       }),
     );
   }

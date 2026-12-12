@@ -2,6 +2,7 @@ interface IUpdateQuickNoteCommandDto {
   id: string;
   userId: string;
   text: string;
+  clientId: string | null;
 }
 
 export class UpdateQuickNoteCommand {
@@ -17,5 +18,9 @@ export class UpdateQuickNoteCommand {
 
   public get text() {
     return this.dto.text;
+  }
+
+  public get clientId() {
+    return this.dto.clientId;
   }
 }

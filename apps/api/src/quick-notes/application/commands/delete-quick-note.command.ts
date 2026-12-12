@@ -1,6 +1,7 @@
 interface IDeleteQuickNoteCommandDto {
   id: string;
   userId: string;
+  clientId: string | null;
 }
 
 export class DeleteQuickNoteCommand {
@@ -12,5 +13,9 @@ export class DeleteQuickNoteCommand {
 
   public get userId() {
     return this.dto.userId;
+  }
+
+  public get clientId() {
+    return this.dto.clientId;
   }
 }
