@@ -112,9 +112,16 @@ export class SyncCommandHandler {
     for (const mutation of mutations.sort((a, b) => (a.id < b.id ? -1 : 1))) {
       if (mutation.id <= client.lastMutationId) continue; // Already applied
 
-      // @ai/assisted(Claude Opus 5.5): Persisted lastMutationId for failed mutations so they are not resent forever, and fixed it lagging one mutation behind.
+      // @ai/assisted(Claude Opus 5.5): Persisted lastMutationId for failed mutations so they are not resent forever, and claimed each mutation under a row lock so concurrent syncs of one client apply it once.
       await this.uow
         .execute(async () => {
+          const claimed = await this.syncClientRepository.claimMutation(
+            clientId,
+            userId,
+            mutation.id,
+          );
+          if (!claimed) return; // Applied by a concurrent sync
+
           const conflict = await this.detectConflict(
             userId,
             clientId,
@@ -122,17 +129,16 @@ export class SyncCommandHandler {
           );
 
           await this.applyMutation(userId, clientId, mutation, conflict);
-
-          // Update client last mutation id
-          client.lastMutationId = mutation.id;
-          await this.syncClientRepository.update(client);
         })
         .catch(async (error) => {
           this.logger.error(`Mutation ${mutation.id} failed`, error);
 
-          client.lastMutationId = mutation.id;
           await this.uow.execute(() =>
-            this.syncClientRepository.update(client),
+            this.syncClientRepository.claimMutation(
+              clientId,
+              userId,
+              mutation.id,
+            ),
           );
         });
 

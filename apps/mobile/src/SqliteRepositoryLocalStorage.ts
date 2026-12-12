@@ -9,6 +9,7 @@ import { SqliteMigrations } from '@/SqliteMigrations.ts';
 export class SqliteRepositoryLocalStorage extends LocalStoragePort {
   private _db: Promise<SQLiteDatabase> | null = null;
   private _migrationPromise: Promise<void> | null = null;
+  private _transactionQueue: Promise<unknown> = Promise.resolve();
 
   // @ai/assisted(Claude Opus 5.5): Cached the open promise so concurrent callers share one connection.
   private async getDatabase() {
@@ -80,7 +81,15 @@ export class SqliteRepositoryLocalStorage extends LocalStoragePort {
     return await db.getAllAsync(sql, ...args);
   }
 
-  async transaction<T>(handler: TransactionHandler<T>): Promise<T> {
+  // @ai/assisted(Claude Opus 5.5): Queued transactions, because expo-sqlite cannot run two at once on one connection.
+  transaction<T>(handler: TransactionHandler<T>): Promise<T> {
+    const run = this._transactionQueue.then(() => this.runTransaction(handler));
+    this._transactionQueue = run.catch(() => {});
+
+    return run;
+  }
+
+  private async runTransaction<T>(handler: TransactionHandler<T>): Promise<T> {
     const db = await this.getDatabase();
 
     let result: T | null = null;

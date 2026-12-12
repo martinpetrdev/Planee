@@ -47,4 +47,24 @@ export class DbSyncClientRepository extends SyncClientRepositoryPort {
 
     return ExistingSyncClient.fromPersistence(updatedEntity);
   }
+
+  // @ai/created(Claude Opus 5.5): Advanced lastMutationId only if it is lower, which row-locks the client so concurrent syncs apply each mutation once.
+  async claimMutation(
+    clientId: string,
+    userId: string,
+    mutationId: number,
+  ): Promise<boolean> {
+    const { count } = await this.db.syncClient.updateMany({
+      where: {
+        id: clientId,
+        userId,
+        lastMutationId: { lt: mutationId },
+      },
+      data: {
+        lastMutationId: mutationId,
+      },
+    });
+
+    return count === 1;
+  }
 }
