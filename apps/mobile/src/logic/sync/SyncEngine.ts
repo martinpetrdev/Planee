@@ -66,7 +66,7 @@ export class SyncEngine {
             await applier.upsert(patch.body);
             break;
           case PatchType.Delete:
-            await applier.remove(patch.entityType);
+            await applier.remove(patch.entityId);
             break;
         }
       }
