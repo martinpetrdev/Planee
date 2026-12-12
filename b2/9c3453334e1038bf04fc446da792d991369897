@@ -1,0 +1,14 @@
+shared/contracts/src/api/schemas/sync/SyncResponse.schema.ts
+  h_e494102df73193 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b29c3453334e1038bf04fc446da792d991369897",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
