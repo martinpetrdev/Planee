@@ -1,5 +1,5 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { SyncEntityType } from '@repo-shared/contracts';
+import { SyncEntityType, SyncMutationType } from '@repo-shared/contracts';
 
 import { SyncEntityMutatorRegistry } from '../../../shared/sync/application/sync-entity-mutator.registry.ts';
 import {
@@ -69,7 +69,12 @@ export class QuickNoteEntityMutator
     entity: { id: string } & Record<string, any>,
     conflict: IConflict,
   ): Promise<void> {
-    // TODO: Conflict resolution
+    if (
+      conflict.commits.some(
+        (c) => c.mutationType === SyncMutationType.QuickNoteDelete,
+      )
+    )
+      return;
 
     await this.handler.handleUpdate(
       new UpdateQuickNoteCommand({
@@ -79,6 +84,7 @@ export class QuickNoteEntityMutator
           id: string;
           text: string;
         }),
+        syncConflict: conflict,
       }),
     );
   }

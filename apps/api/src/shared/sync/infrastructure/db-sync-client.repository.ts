@@ -16,6 +16,7 @@ export class DbSyncClientRepository extends SyncClientRepositoryPort {
     return this.uow.getClient<Prisma.TransactionClient>();
   }
 
+  // TODO: A client id owned by another user fails the create with P2002 (500); map it to ForbiddenException.
   async ensureCreated(client: NewSyncClient): Promise<ExistingSyncClient> {
     const entity = await this.db.syncClient.upsert({
       where: {

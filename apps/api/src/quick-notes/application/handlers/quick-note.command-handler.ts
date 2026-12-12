@@ -42,7 +42,7 @@ export class QuickNoteCommandHandler {
           entityId: insertedEntity.id,
           entityType: SyncEntityType.QuickNote,
           mutationType: SyncMutationType.QuickNoteCreate,
-          clientId: null,
+          clientId: command.clientId,
           args: insertedEntity.toObject(),
         }),
       );
@@ -65,6 +65,9 @@ export class QuickNoteCommandHandler {
   }
 
   public async handleUpdate(command: UpdateQuickNoteCommand) {
+    // Conflict resolution: last write wins
+    // TODO: Update conflict resolution to ask the user which version is correct
+
     const updatedEntity = await this.uow.execute(async () => {
       const updatedEntity = await this.repository
         .update(
@@ -84,7 +87,7 @@ export class QuickNoteCommandHandler {
           entityId: updatedEntity.id,
           entityType: SyncEntityType.QuickNote,
           mutationType: SyncMutationType.QuickNoteUpdate,
-          clientId: null,
+          clientId: command.clientId,
           args: {
             text: updatedEntity.text,
             updatedAt: updatedEntity.updatedAt,
@@ -122,7 +125,7 @@ export class QuickNoteCommandHandler {
           entityId: command.id,
           entityType: SyncEntityType.QuickNote,
           mutationType: SyncMutationType.QuickNoteDelete,
-          clientId: null,
+          clientId: command.clientId,
           args: {},
         }),
       );
