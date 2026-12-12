@@ -23,6 +23,7 @@ export class DbQuickNoteRepository extends QuickNoteRepositoryPort {
   async insert(newQuickNote: NewQuickNote): Promise<ExistingQuickNote> {
     const insertedEntity = await this.db.quickNote.create({
       data: {
+        id: newQuickNote.id,
         text: newQuickNote.text,
         userId: newQuickNote.userId,
       },

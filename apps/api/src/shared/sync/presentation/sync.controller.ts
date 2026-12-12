@@ -34,6 +34,8 @@ export class SyncController {
       new SyncCommand({
         userId,
         baseSeq: dto.baseSeq,
+        clientId: dto.clientId,
+        mutations: dto.mutations,
       }),
     );
   }

@@ -30,6 +30,7 @@ export class QuickNoteCommandHandler {
     const insertedEntity = await this.uow.execute(async () => {
       const insertedEntity = await this.repository.insert(
         NewQuickNote.create({
+          id: command.id,
           text: command.text,
           userId: command.userId,
         }),
