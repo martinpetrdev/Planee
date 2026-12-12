@@ -1,0 +1,31 @@
+apps/api/src/quick-notes/application/handlers/quick-note.command-handler.ts
+  h_e494102df73193 45,68-70,90,128
+apps/api/src/quick-notes/application/commands/update-quick-note.command.ts
+  h_e494102df73193 1-2,8,29-31
+  s_07b2e329e67f48::t_14cd05358e525e 32
+apps/api/src/shared/sync/infrastructure/db-sync-client.repository.ts
+  s_07b2e329e67f48::t_cabb7edd0ac891 19
+apps/api/src/quick-notes/application/entity-mutators/quick-note.entity-mutator.ts
+  h_e494102df73193 2,72-77,87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5194dd5ffcd4809a70c3e660ec25acd7db47012e",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_07b2e329e67f48": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9deb919f-6110-43bf-b42c-852c72098b74",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
