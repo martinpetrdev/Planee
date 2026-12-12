@@ -1,0 +1,30 @@
+shared/contracts/src/api/schemas/sync/SyncResponse.schema.ts
+  s_07b2e329e67f48::t_ca1ff099ce2aa3 2
+shared/sync-protocol/src/patch/Patch.ts
+  s_07b2e329e67f48::t_ca1ff099ce2aa3 1,3
+shared/contracts/package.json
+  s_07b2e329e67f48::t_ca1ff099ce2aa3 19
+shared/contracts/src/sync.ts
+  s_07b2e329e67f48::t_ca1ff099ce2aa3 10-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fa853d21761db8cb2ed8623db746384220727939",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_07b2e329e67f48": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9deb919f-6110-43bf-b42c-852c72098b74",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
