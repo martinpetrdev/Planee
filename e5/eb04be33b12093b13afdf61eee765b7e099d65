@@ -1,0 +1,40 @@
+shared/client-repos/src/ports/LocalStoragePort.ts
+  h_e494102df73193 5-6
+apps/mobile/src/app/protected/settings/index.tsx
+  h_e494102df73193 20,93-95
+  s_07b2e329e67f48::t_5f7fab950e4f33 96
+apps/mobile/src/SqliteRepositoryLocalStorage.ts
+  h_e494102df73193 3,5,8,12,19-21,23-28,31,33,36,44,75-76
+  s_07b2e329e67f48::t_5f228f5c4aea84 11,14,16,18,22
+  s_07b2e329e67f48::t_22491621aca4fe 29,32,34-35,37-43,45-54
+  s_07b2e329e67f48::t_4edf64de91f97e 2,4,6-7,30
+shared/client-repos/src/ports/RepositoryPort.ts
+  h_e494102df73193 34-35
+apps/mobile/src/SqliteMigrations.ts
+  h_e494102df73193 1-8
+apps/mobile/src/repositories/QuickNoteRepository.ts
+  h_e494102df73193 8,38
+.idea/sqldialects.xml
+  s_07b2e329e67f48::t_a61d433b138181 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e5eb04be33b12093b13afdf61eee765b7e099d65",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_07b2e329e67f48": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9deb919f-6110-43bf-b42c-852c72098b74",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
