@@ -1,0 +1,27 @@
+apps/mobile/src/SqliteMigrations.ts
+  h_e494102df73193 8-18
+apps/mobile/src/SqliteRepositoryLocalStorage.ts
+  h_e494102df73193 53-54
+  s_f63892030b92a3::t_19a8ee2c3e13e0 2,17,19-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "df3abec1251993b8a7b103ff355ec72163cc3e92",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_f63892030b92a3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "af85d5d0-40fd-4954-8240-56872b90c086",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
