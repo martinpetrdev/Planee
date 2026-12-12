@@ -1,45 +1,51 @@
-import { useRef } from 'react';
+import {
+  DropdownMenu,
+  FloatingActionButton,
+  useColorTheme,
+} from '@repo-shared/mobile-ui';
+import {
+  IconCalendarEvent,
+  IconCheck,
+  IconNote,
+  IconPlus,
+} from '@tabler/icons-react-native';
 
-import { type BottomSheetRef, DropdownMenu, FAB } from '@repo/mobile-ui';
-
-import { CreateQuickNoteSheet } from '@/sheets/CreateQuickNoteSheet';
-import { CreateTaskSheet } from '@/sheets/CreateTaskSheet';
+import { NewQuickNoteSheet } from '@/sheets/NewQuickNoteSheet.tsx';
 
 export function CreateFAB() {
-  const createTaskSheetRef = useRef<BottomSheetRef>(null);
-  const createQuickNoteSheetRef = useRef<BottomSheetRef>(null);
+  const colorTheme = useColorTheme();
 
   return (
-    <>
-      <DropdownMenu
-        items={[
-          {
-            label: 'Quick note',
-            icon: 'note_stack_add',
-            onClick: () => createQuickNoteSheetRef.current?.open(),
-          },
-          {
-            label: 'Task',
-            icon: 'add_task',
-            onClick: () => createTaskSheetRef.current?.open(),
-          },
-          /*{
-            label: "Reminder",
-            icon: "notification_add",
-            onClick: () => {},
-          },*/
-        ]}
-        trigger={(expanded, setExpanded) => (
-          <FAB
-            icon="add"
-            styles={{ icon: { rotation: expanded ? 45 : 0 } }}
-            onClick={() => setExpanded(true)}
-          />
-        )}
-      />
-
-      <CreateTaskSheet sheetRef={createTaskSheetRef} />
-      <CreateQuickNoteSheet sheetRef={createQuickNoteSheetRef} />
-    </>
+    <NewQuickNoteSheet
+      trigger={(openNewQuickNoteSheet) => (
+        <DropdownMenu
+          align={'bottomEnd'}
+          offsetX={-24}
+          items={[
+            {
+              label: 'Quick note',
+              icon: <IconNote color={colorTheme.primary} />,
+              onPress: () => openNewQuickNoteSheet(),
+            },
+            {
+              label: 'Task',
+              icon: <IconCheck color={colorTheme.primary} />,
+              onPress: () => {},
+            },
+            {
+              label: 'Event',
+              icon: <IconCalendarEvent color={colorTheme.primary} />,
+              onPress: () => {},
+            },
+          ]}
+          trigger={(expand) => (
+            <FloatingActionButton
+              onPress={expand}
+              icon={<IconPlus color={colorTheme.primary} />}
+            />
+          )}
+        />
+      )}
+    />
   );
 }

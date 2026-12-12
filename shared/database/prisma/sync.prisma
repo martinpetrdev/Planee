@@ -1,0 +1,38 @@
+enum SyncEntityType {
+  QuickNote
+}
+
+model SyncClient {
+  id             String @id
+  lastMutationId Int    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  commits SyncCommit[]
+
+  @@index([userId])
+}
+
+model SyncCommit {
+  seq          BigInt
+  entityType   SyncEntityType
+  mutationType String?
+  args         Json?
+
+  createdAt DateTime @default(now())
+
+  userId   String
+  entityId String
+  clientId String? // null for CRUD over REST
+
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  client SyncClient? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  @@id([userId, seq, entityId])
+  @@index([userId, entityType, entityId, seq])
+}

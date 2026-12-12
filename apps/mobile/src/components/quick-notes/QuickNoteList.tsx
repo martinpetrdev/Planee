@@ -1,75 +1,108 @@
-import { useMaterialColors } from '@expo/ui/jetpack-compose';
-import { useState } from 'react';
+import { useReactiveRepository } from '@repo-shared/client-repos';
+import {
+  Button,
+  FlexContainer,
+  IconBadge,
+  IconWrapper,
+  SegmentedList,
+  SegmentedListItem,
+  Text,
+  useColorTheme,
+} from '@repo-shared/mobile-ui';
+import { IconPencilFilled, IconPlus } from '@tabler/icons-react-native';
+import { DateTime } from 'luxon';
+import type { ComponentProps } from 'react';
 
-import { Column, Icon, PullToRefresh, Text } from '@repo/mobile-ui';
+import {
+  IQuickNoteRepositoryItem,
+  QuickNoteRepository,
+} from '@/repositories/QuickNoteRepository.ts';
+import { NewQuickNoteSheet } from '@/sheets/NewQuickNoteSheet.tsx';
+import { UpdateQuickNoteSheet } from '@/sheets/UpdateQuickNoteSheet.tsx';
 
-import { QuickNoteResponseDto } from '@/api/modules/quick-notes';
-import QuickNote from '@/components/quick-notes/QuickNote';
-import { useQuickNoteRepository } from '@/repositories/quickNote.repository';
-import { UpdateQuickNoteSheet } from '@/sheets/UpdateQuickNoteSheet';
-
+// @ai/assisted(Claude Opus 5.5): Kept the new-note sheet mounted above the empty/list switch so creating the first note does not unmount it mid-close.
 export function QuickNoteList() {
-  const [refreshedManually, setRefreshedManually] = useState(false);
-  const [selected, setSelected] = useState<QuickNoteResponseDto | null>(null);
+  const repository = useReactiveRepository(QuickNoteRepository);
 
-  const { data, refetch, isFetching } = useQuickNoteRepository();
+  // TODO: Add skeleton/spinner
+  if (repository.isInitialLoading) return <Text>Loading...</Text>;
 
   return (
-    <>
-      <PullToRefresh
-        isRefreshing={refreshedManually && isFetching}
-        onRefresh={() => {
-          setRefreshedManually(true);
-
-          refetch().finally(() => setRefreshedManually(false));
-        }}
-        gap={2}
-        contentPadding={{ start: 16, end: 16, bottom: 16 }}
-      >
-        {data?.length === 0 && <NoQuickNotes />}
-        {data?.map((note, i) => (
-          <QuickNote
-            isFirst={i === 0}
-            isLast={i === data.length - 1}
-            quickNote={note}
-            key={note.id}
-            onClick={() => setSelected(note)}
-          />
-        ))}
-      </PullToRefresh>
-
-      {selected && (
-        <UpdateQuickNoteSheet
-          quickNote={selected}
-          onClose={() => setSelected(null)}
-        />
-      )}
-    </>
+    <NewQuickNoteSheet
+      trigger={(openSheet) =>
+        repository.data.length === 0 ? (
+          <QuickNoteEmptyState onCreate={openSheet} />
+        ) : (
+          <SegmentedList>
+            {repository.data.map((quickNote) => (
+              <QuickNoteItem key={quickNote.id} quickNote={quickNote} />
+            ))}
+          </SegmentedList>
+        )
+      }
+    />
   );
 }
 
-// Created by Claude Code (Claude Opus 5.5)
-function NoQuickNotes() {
-  const materialColors = useMaterialColors();
+// @ai/assisted(Claude Opus 5.5): Restyled the empty state as a Material cookie-shaped icon badge, display title and a create button, centered in the remaining screen space.
+function QuickNoteEmptyState(props: { onCreate: () => void }) {
+  const colorTheme = useColorTheme();
 
   return (
-    <Column horizontalAlignment="center" padding={32}>
-      <Icon size={48} name="inbox" color={materialColors.onSurfaceVariant} />
-      <Text
-        typography="titleMedium"
-        color={materialColors.onSurface}
-        align="center"
-        padding={[0, 16, 0, 8]}
-      >
-        Inbox is empty
-      </Text>
-      <Text
-        typography="bodyMedium"
-        color={materialColors.onSurfaceVariant}
-        align="center"
-      >
-        Jot down quick notes during the day and turn them into tasks later.
-      </Text>
-    </Column>
+    <FlexContainer
+      direction={'column'}
+      alignmentX={'center'}
+      alignmentY={'center'}
+      containerFill={'both'}
+    >
+      <FlexContainer direction={'column'} alignmentX={'center'} gap={24}>
+        <IconBadge icon={IconPencilFilled} />
+        <Text typography={'headlineSmall'} secondaryFont>
+          No quick notes yet
+        </Text>
+        <Button onPress={props.onCreate}>
+          <FlexContainer direction={'row'} alignmentY={'center'} gap={8}>
+            <IconWrapper
+              icon={IconPlus}
+              color={colorTheme.onPrimary}
+              size={18}
+            />
+            <Text>New quick note</Text>
+          </FlexContainer>
+        </Button>
+      </FlexContainer>
+    </FlexContainer>
   );
+}
+
+interface IQuickNoteItemProps {
+  quickNote: IQuickNoteRepositoryItem;
+  // Injected by SegmentedList
+  shape?: ComponentProps<typeof SegmentedListItem>['shape'];
+}
+
+// @ai/assisted(Claude Opus 5.5): Forwarded the shape injected by SegmentedList so inner items get the smaller corner radius.
+function QuickNoteItem(props: IQuickNoteItemProps) {
+  return (
+    <UpdateQuickNoteSheet
+      quickNote={props.quickNote}
+      trigger={(openSheet) => (
+        <SegmentedListItem
+          shape={props.shape}
+          title={props.quickNote.text}
+          description={getFormattedCreationTime(props.quickNote)}
+          onClick={() => openSheet()}
+        />
+      )}
+    />
+  );
+}
+
+function getFormattedCreationTime(quickNote: IQuickNoteRepositoryItem) {
+  const instance = DateTime.fromJSDate(new Date(quickNote.createdAt));
+
+  // Check if same day
+  if (instance.diffNow().days === 0) return instance.toFormat('HH:mm');
+
+  return instance.toFormat('dd. MM. yyyy - HH:mm');
 }

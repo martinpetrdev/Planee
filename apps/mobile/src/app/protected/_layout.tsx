@@ -1,55 +1,18 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@repo-shared/mobile-auth';
+import { ExperimentalStack, Redirect } from 'expo-router';
 
-import { ApplicationShell, type IApplicationTab } from '@repo/mobile-ui';
-
-import { AccessDeniedScreen } from '@/screens/AccessDeniedScreen';
-import { SetupNotificationsScreen } from '@/screens/SetupNotificationsScreen';
-import { EventHandlerProvider } from '@/services/EventHandler/provider';
-import { useFlags } from '@/services/flags/context';
-import { NotificationsProvider } from '@/services/notifications/context';
-
-const Tabs: IApplicationTab[] = [
-  {
-    label: 'Home',
-    id: 'index',
-    icon: 'home',
-  },
-  {
-    label: 'Tasks',
-    id: 'tasks',
-    icon: 'task_alt',
-  },
-  {
-    label: 'Settings',
-    id: 'settings',
-    icon: 'settings',
-  },
-];
-
+// @ai/assisted(Claude Opus 5.5): Added the redirect to /auth that replaced the root Stack.Protected guard.
 export default function Layout() {
-  // TODO: Remove when public access is permanently enabled
-  const { flags } = useFlags();
-  const queryClient = useQueryClient();
+  const auth = useAuth();
 
-  if (!flags || !flags['access-enabled']) return <AccessDeniedScreen />;
+  if (!auth.isLoading && !auth.isAuthenticated)
+    return <Redirect href="/auth" />;
 
   return (
-    <EventHandlerProvider
-      events={
-        {
-          // These are run only when the app is in foreground, unlike the global ones
-        }
-      }
-    >
-      <NotificationsProvider>
-        <NotificationsProvider.Enabled>
-          <ApplicationShell tabs={Tabs} />
-        </NotificationsProvider.Enabled>
-
-        <NotificationsProvider.Disabled>
-          <SetupNotificationsScreen />
-        </NotificationsProvider.Disabled>
-      </NotificationsProvider>
-    </EventHandlerProvider>
+    <ExperimentalStack
+      screenOptions={{
+        headerShown: false,
+      }}
+    ></ExperimentalStack>
   );
 }
