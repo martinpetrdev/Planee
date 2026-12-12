@@ -1,0 +1,18 @@
+shared/contracts/package.json
+  h_e494102df73193 19-20
+shared/contracts/src/api/schemas/sync/SyncResponse.schema.ts
+  h_e494102df73193 1,7,10
+pnpm-lock.yaml
+  h_e494102df73193 367-369
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4a981b7093d18164e308b7195f5eb3e63c258443",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
