@@ -1,9 +1,5 @@
 import { LocalStoragePort } from '@repo-shared/client-repos';
-import {
-  deleteDatabaseAsync,
-  openDatabaseAsync,
-  SQLiteDatabase,
-} from 'expo-sqlite';
+import { openDatabaseAsync, SQLiteDatabase } from 'expo-sqlite';
 
 import { SqliteMigrations } from '@/SqliteMigrations.ts';
 
@@ -18,11 +14,18 @@ export class SqliteRepositoryLocalStorage extends LocalStoragePort {
     return await this._db;
   }
 
+  // @ai/assisted(Claude Opus 5.5): Wipe drops every table instead of deleting the file, which native refuses while a reload still holds a connection.
   async wipe() {
-    if (this._db) await (await this._db).closeAsync();
-    await deleteDatabaseAsync('planee-repository-localstorage');
+    const db = await this.getDatabase();
+    const tables = await db.getAllAsync<{ name: string }>(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+    );
 
-    this._db = null;
+    await db.withTransactionAsync(async () => {
+      for (const { name } of tables) await db.execAsync(`DROP TABLE "${name}"`);
+      await db.execAsync('PRAGMA user_version = 0');
+    });
+
     this._migrationPromise = null;
 
     await this.applyMigrations();
@@ -47,6 +50,8 @@ export class SqliteRepositoryLocalStorage extends LocalStoragePort {
       user_version,
       SqliteMigrations.length,
     )) {
+      console.log(`Sqlite migrate: ${migration}`);
+
       await db.withTransactionAsync(async () => {
         await db.execAsync(migration);
         await db.runAsync(`PRAGMA user_version = ${++version}`);
