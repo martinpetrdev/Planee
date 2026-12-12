@@ -1,0 +1,80 @@
+apps/mobile/src/configuration.ts
+  h_e494102df73193 3-4,15-17
+shared/api-client/src/api.ts
+  h_e494102df73193 1,11,14-15
+apps/mobile/src/repositories/QuickNoteRepository.ts
+  h_e494102df73193 42-50,56
+shared/api-client/package.json
+  h_e494102df73193 19-20
+apps/mobile/src/logic/quick-notes/QuickNoteManager.tsx
+  h_e494102df73193 4,11-12,16,24-26,31-36,39,55-56,60-67,72-74,87-93,97-99
+  s_f63892030b92a3::t_47c4c49bedba53 27-30,57-59,70-71,75,95-96,100
+shared/client-repos/src/defineTable.ts
+  h_e494102df73193 33,101-113
+  s_f63892030b92a3::t_c94563e3668460 114
+shared/api-client/src/modules/sync.ts
+  h_e494102df73193 1-23
+shared/client-repos/src/ports/RepositoryPort.ts
+  h_e494102df73193 3-4,36-38,40-43,70-73
+  s_f63892030b92a3::t_1b026cfdd5205d 2,5,39,67-69
+apps/mobile/src/providers/SyncEngineProvider.tsx
+  h_e494102df73193 2-30,32-45
+  s_f63892030b92a3::t_75b066ce9ff92d 1,31
+apps/mobile/src/repositories/SyncMetadataRepository.ts
+  h_e494102df73193 1-70
+apps/mobile/src/SqliteRepositoryLocalStorage.ts
+  h_e494102df73193 2-3,56,82-91
+  s_f63892030b92a3::t_224eccd2cac9b4 1,4,92
+apps/mobile/package.json
+  h_e494102df73193 55-56
+apps/mobile/src/hooks/useApi.ts
+  h_e494102df73193 1-14
+apps/mobile/src/providers/RepositoriesProvider.tsx
+  h_e494102df73193 5,12
+apps/mobile/src/logic/sync/PatchAppliers.ts
+  h_e494102df73193 1-31
+apps/mobile/src/repositories/SyncPendingMutationRepository.ts
+  h_e494102df73193 1-78
+shared/client-repos/src/index.ts
+  h_e494102df73193 1
+apps/mobile/src/app/protected/_layout.tsx
+  h_e494102df73193 2,5-6,15-16,20-21
+  s_f63892030b92a3::t_73c4644d7b6c1c 17-19
+apps/mobile/src/utils/ulid.ts
+  h_e494102df73193 1-11
+shared/api-client/src/primitives/url.ts
+  h_e494102df73193 9
+shared/client-repos/src/providers/RepositoryManagerProvider.tsx
+  s_f63892030b92a3::t_75b066ce9ff92d 6,20-22,24,27-30,34
+apps/mobile/src/logic/sync/SyncEngine.ts
+  h_e494102df73193 1-110
+apps/mobile/app.config.js
+  h_e494102df73193 116
+shared/client-repos/src/ports/LocalStoragePort.ts
+  h_e494102df73193 1-2,9
+shared/api-client/src/index.ts
+  h_e494102df73193 1
+pnpm-lock.yaml
+  s_f63892030b92a3::t_bd697ce124c98b 134-136,325-327
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "32ba3af7e5907a712317edf256c711673935042a",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_f63892030b92a3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "af85d5d0-40fd-4954-8240-56872b90c086",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
