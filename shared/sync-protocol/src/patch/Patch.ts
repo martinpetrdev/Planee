@@ -1,9 +1,6 @@
-import type { SyncEntityType } from "@repo-shared/contracts";
+import { PatchType, type SyncEntityType } from "@repo-shared/contracts";
 
-export enum PatchType {
-	Upsert = "upsert",
-	Delete = "delete",
-}
+export { PatchType };
 
 export class Patch {
 	constructor(

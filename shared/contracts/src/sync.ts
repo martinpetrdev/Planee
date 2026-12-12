@@ -7,3 +7,8 @@ export enum SyncMutationType {
 	QuickNoteUpdate = "quickNote.update",
 	QuickNoteDelete = "quickNote.delete",
 }
+
+export enum PatchType {
+	Upsert = "upsert",
+	Delete = "delete",
+}

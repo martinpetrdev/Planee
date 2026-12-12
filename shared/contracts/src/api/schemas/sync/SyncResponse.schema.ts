@@ -1,6 +1,5 @@
-import { PatchType } from "@repo-shared/sync-protocol";
 import z from "zod";
-import { SyncEntityType } from "../../../sync.ts";
+import { PatchType, SyncEntityType } from "../../../sync.ts";
 
 export const SyncResponseSchema = z.object({
 	seq: z.bigint().transform((arg) => arg.toString()),
