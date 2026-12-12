@@ -131,6 +131,9 @@ importers:
       '@react-native-vector-icons/fontawesome6':
         specifier: ^14.0.0
         version: 14.0.0(490b23b0c5ffd3d11f8ada64ba3d4288)
+      '@repo-shared/api-client':
+        specifier: workspace:*
+        version: link:../../shared/api-client
       '@repo-shared/client-repos':
         specifier: workspace:*
         version: link:../../shared/client-repos
@@ -319,6 +322,9 @@ importers:
       axios:
         specifier: ^1.21.1
         version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: ^26.6.6

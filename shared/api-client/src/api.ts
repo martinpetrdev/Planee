@@ -1,3 +1,4 @@
+import { getSyncApiModule } from "./modules/sync.ts";
 import { getUsersApiModule } from "./modules/users.ts";
 import { getApiConnection } from "./primitives/connection.ts";
 import type { TokenProvider } from "./types/Authorization.ts";
@@ -7,5 +8,8 @@ export function getApi(baseUrl: string, provideToken: TokenProvider) {
 
 	return {
 		users: getUsersApiModule(connection),
+		sync: getSyncApiModule(connection),
 	};
 }
+
+export type API = ReturnType<typeof getApi>;

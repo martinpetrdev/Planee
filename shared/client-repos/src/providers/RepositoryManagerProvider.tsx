@@ -3,7 +3,7 @@ import {
 	type PropsWithChildren,
 	useContext,
 	useEffect,
-	useMemo,
+	useState,
 } from "react";
 import { RepositoryManager } from "../classes/RepositoryManager.ts";
 import type { RepositoryPort } from "../ports/RepositoryPort.ts";
@@ -17,19 +17,21 @@ interface IRepositoryManagerProviderProps extends PropsWithChildren {
 export function RepositoryManagerProvider(
 	props: IRepositoryManagerProviderProps,
 ) {
-	const repositoryManager = useMemo(() => new RepositoryManager(), []);
-
-	useEffect(() => {
+	// @ai/assisted(Claude Opus 5.5): Registered repositories on creation instead of in an effect, so children can read them on their first render.
+	const [repositoryManager] = useState(() => {
+		const manager = new RepositoryManager();
 		for (const [name, repo] of Object.entries(props.repositories)) {
-			const repoInstance = new repo();
-
-			repositoryManager.registerRepository(name, repoInstance);
+			manager.registerRepository(name, new repo());
 		}
 
+		return manager;
+	});
+
+	useEffect(() => {
 		(async () => {
 			await repositoryManager.ensureAllCreated();
 		})();
-	}, [repositoryManager, props.repositories]);
+	}, [repositoryManager]);
 
 	return (
 		<RepositoryManagerContext.Provider value={repositoryManager}>

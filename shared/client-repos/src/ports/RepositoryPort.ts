@@ -1,5 +1,8 @@
 import type { ITableDefinition } from "../defineTable.ts";
-import type { LocalStoragePort } from "./LocalStoragePort.ts";
+import type {
+	LocalStoragePort,
+	TransactionHandler,
+} from "./LocalStoragePort.ts";
 
 type LookupObject<EntityType extends object> = Partial<{
 	[key in keyof EntityType]: EntityType[key];
@@ -30,6 +33,14 @@ export abstract class RepositoryPort<EntityType extends object> {
 		},
 	) {}
 
+	async transaction<T>(handler: TransactionHandler<T>): Promise<T> {
+		return this.options.localStorage.transaction<T>(handler);
+	}
+
+	async executeSql(sql: string, ...args: any[]): Promise<void> {
+		await this.options.localStorage.evaluate(sql, ...args);
+	}
+
 	async ensureCreated(): Promise<void> {
 		await this.options.localStorage.evaluateRaw(`PRAGMA journal_mode = WAL;`);
 		await this.options.localStorage.applyMigrations();
@@ -51,6 +62,13 @@ export abstract class RepositoryPort<EntityType extends object> {
 
 	async update(entity: EntityType): Promise<void> {
 		const cmd = this.options.tableDefinition.update(entity);
+
+		await this.options.localStorage.evaluate(cmd.sql, ...cmd.params);
+		this.fireMutationEvent();
+	}
+
+	async upsert(entity: EntityType): Promise<void> {
+		const cmd = this.options.tableDefinition.upsert(entity);
 
 		await this.options.localStorage.evaluate(cmd.sql, ...cmd.params);
 		this.fireMutationEvent();

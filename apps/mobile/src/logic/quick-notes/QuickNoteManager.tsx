@@ -1,20 +1,19 @@
 import {
   CreateQuickNote,
   CreateQuickNoteSchema,
+  SyncMutationType,
   UpdateQuickNote,
   UpdateQuickNoteSchema,
 } from '@repo-shared/contracts';
-import { getRandomBytes } from 'expo-crypto';
 import { useCallback } from 'react';
-import { ulid } from 'ulid';
 
 import { useQuickNoteRepository } from '@/repositories/QuickNoteRepository.ts';
-
-// @ai/created(Claude Opus 5.5): Supplied ulid with an expo-crypto PRNG because React Native has no crypto.getRandomValues.
-const prng = () => getRandomBytes(1)[0] / 256;
+import { useSyncPendingMutationRepository } from '@/repositories/SyncPendingMutationRepository.ts';
+import { generateULID } from '@/utils/ulid.ts';
 
 export function useQuickNoteManager() {
   const quickNoteRepository = useQuickNoteRepository();
+  const syncPendingMutationRepository = useSyncPendingMutationRepository();
 
   const createQuickNote = useCallback(
     async (fields: CreateQuickNote) => {
@@ -22,14 +21,22 @@ export function useQuickNoteManager() {
 
       const validated = CreateQuickNoteSchema.parse(fields);
 
-      await quickNoteRepository.insert({
-        id: ulid(date.getTime(), prng),
-        text: validated.text,
-        createdAt: date.toISOString(),
-        updatedAt: date.toISOString(),
+      await quickNoteRepository.transaction(async () => {
+        const quickNote = {
+          id: generateULID(),
+          text: validated.text,
+          createdAt: date.toISOString(),
+          updatedAt: date.toISOString(),
+        };
+
+        await quickNoteRepository.insert(quickNote);
+        await syncPendingMutationRepository.enqueue(
+          SyncMutationType.QuickNoteCreate,
+          quickNote,
+        );
       });
     },
-    [quickNoteRepository],
+    [quickNoteRepository, syncPendingMutationRepository],
   );
 
   const updateQuickNote = useCallback(
@@ -45,14 +52,27 @@ export function useQuickNoteManager() {
       });
       if (!existing) throw new Error('Quick note not found');
 
-      await quickNoteRepository.update({
-        id: id,
-        text: validated.text,
-        createdAt: existing.createdAt,
-        updatedAt: date.toISOString(),
+      await quickNoteRepository.transaction(async () => {
+        const quickNote = {
+          id: id,
+          text: validated.text,
+          createdAt: existing.createdAt,
+          updatedAt: date.toISOString(),
+        };
+
+        await quickNoteRepository.update(quickNote);
+        await syncPendingMutationRepository.enqueue(
+          SyncMutationType.QuickNoteUpdate,
+          quickNote,
+        );
       });
     },
-    [quickNoteRepository.findOne, quickNoteRepository.update],
+    [
+      quickNoteRepository.findOne,
+      quickNoteRepository.update,
+      syncPendingMutationRepository,
+      quickNoteRepository.transaction,
+    ],
   );
 
   const removeQuickNote = useCallback(
@@ -64,9 +84,20 @@ export function useQuickNoteManager() {
       });
       if (!existing) throw new Error('Quick note not found');
 
-      await quickNoteRepository.remove(existing);
+      await quickNoteRepository.transaction(async () => {
+        await quickNoteRepository.remove(existing);
+        await syncPendingMutationRepository.enqueue(
+          SyncMutationType.QuickNoteDelete,
+          { id: existing.id },
+        );
+      });
     },
-    [quickNoteRepository.findOne, quickNoteRepository.remove],
+    [
+      quickNoteRepository.findOne,
+      quickNoteRepository.remove,
+      syncPendingMutationRepository,
+      quickNoteRepository.transaction,
+    ],
   );
 
   return {

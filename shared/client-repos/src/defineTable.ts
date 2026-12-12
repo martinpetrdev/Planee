@@ -30,6 +30,7 @@ export interface ITableDefinition {
 	selectAll(): IExecutableSQL;
 	update(entity: any): IExecutableSQL;
 	remove(entity: any): IExecutableSQL;
+	upsert(entity: any): IExecutableSQL;
 }
 
 /**
@@ -95,6 +96,20 @@ export function defineTable<EntityType extends object>(
 			return {
 				sql: `UPDATE ${name} SET ${Object.keys(entity).map((k) => `${k} = ?`)} WHERE ${where.sql}`,
 				params: [...(Object.values(entity) as string[]), ...where.params],
+			};
+		},
+		upsert: (entity: any) => {
+			const where = buildWhereId(fieldDefs, entity);
+
+			return {
+				sql: `INSERT OR REPLACE INTO ${name}(${Object.keys(fieldDefs).join(", ")}) VALUES(${Object.keys(
+					fieldDefs,
+				)
+					.map(() => "?")
+					.join(", ")})`,
+				params: Object.keys(fieldDefs).map(
+					(key) => (entity as Record<string, any>)[key],
+				),
 			};
 		},
 		remove: (entity: any) => {

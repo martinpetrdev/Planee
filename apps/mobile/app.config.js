@@ -113,6 +113,7 @@ export default {
     extra: {
       commit,
       channel,
+      isDev: IS_DEV,
       router: {},
       eas: {
         projectId: '650cdf1d-9bd2-44ff-8a06-4e012822d213',

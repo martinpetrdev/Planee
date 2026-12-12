@@ -1,4 +1,7 @@
-import { LocalStoragePort } from '@repo-shared/client-repos';
+import {
+  LocalStoragePort,
+  TransactionHandler,
+} from '@repo-shared/client-repos';
 import { openDatabaseAsync, SQLiteDatabase } from 'expo-sqlite';
 
 import { SqliteMigrations } from '@/SqliteMigrations.ts';
@@ -50,7 +53,7 @@ export class SqliteRepositoryLocalStorage extends LocalStoragePort {
       user_version,
       SqliteMigrations.length,
     )) {
-      console.log(`Sqlite migrate: ${migration}`);
+      console.log(`Sqlite migrate: ${version + 1}`);
 
       await db.withTransactionAsync(async () => {
         await db.execAsync(migration);
@@ -75,6 +78,17 @@ export class SqliteRepositoryLocalStorage extends LocalStoragePort {
     const db = await this.getDatabase();
 
     return await db.getAllAsync(sql, ...args);
+  }
+
+  async transaction<T>(handler: TransactionHandler<T>): Promise<T> {
+    const db = await this.getDatabase();
+
+    let result: T | null = null;
+    await db.withTransactionAsync(async () => {
+      result = await handler();
+    });
+
+    return result!;
   }
 }
 

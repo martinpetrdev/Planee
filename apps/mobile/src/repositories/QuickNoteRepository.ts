@@ -39,10 +39,19 @@ export class QuickNoteRepository extends RepositoryPort<IQuickNoteRepositoryItem
       tableDefinition: quickNoteTable,
     });
   }
+
+  async removeById(id: string): Promise<void> {
+    const entity = await this.findOne({
+      where: { id },
+    });
+    if (!entity) return;
+
+    await this.remove(entity);
+  }
 }
 
 export function useQuickNoteRepository(): QuickNoteRepository {
   const mgr = useRepositoryManager();
 
-  return mgr.getRepository('QuickNote')!;
+  return mgr.getRepository('QuickNote')! as QuickNoteRepository;
 }

@@ -1,5 +1,8 @@
 import { useAuth } from '@repo-shared/mobile-auth';
+import { Providers } from '@repo-shared/mobile-utils';
 import { ExperimentalStack, Redirect } from 'expo-router';
+
+import { SyncEngineProvider } from '@/providers/SyncEngineProvider.tsx';
 
 // @ai/assisted(Claude Opus 5.5): Added the redirect to /auth that replaced the root Stack.Protected guard.
 export default function Layout() {
@@ -9,10 +12,12 @@ export default function Layout() {
     return <Redirect href="/auth" />;
 
   return (
-    <ExperimentalStack
-      screenOptions={{
-        headerShown: false,
-      }}
-    ></ExperimentalStack>
+    <Providers providers={[SyncEngineProvider]}>
+      <ExperimentalStack
+        screenOptions={{
+          headerShown: false,
+        }}
+      ></ExperimentalStack>
+    </Providers>
   );
 }
