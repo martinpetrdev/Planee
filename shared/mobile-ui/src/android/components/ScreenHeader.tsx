@@ -7,7 +7,6 @@ import {
 	size,
 } from "@expo/ui/jetpack-compose/modifiers";
 import type { ReactNode } from "react";
-import { View } from "react-native";
 import { FlexContainer } from "./base/FlexContainer.tsx";
 import { Spacer } from "./base/Spacer.tsx";
 import { Text } from "./base/Text.tsx";
@@ -45,15 +44,7 @@ function ActionButton(props: IActionButtonProps) {
 			]}
 			contentAlignment={"center"}
 		>
-			<View
-				pointerEvents="none"
-				style={{
-					width: 48,
-					alignItems: "center",
-				}}
-			>
-				{props.icon}
-			</View>
+			{props.icon}
 		</Box>
 	);
 }

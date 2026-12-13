@@ -1,6 +1,7 @@
 import {
   DropdownMenu,
   FloatingActionButton,
+  IconWrapper,
   useColorTheme,
 } from '@repo-shared/mobile-ui';
 import {
@@ -24,24 +25,48 @@ export function CreateFAB() {
           items={[
             {
               label: 'Quick note',
-              icon: <IconNote color={colorTheme.primary} />,
+              icon: (
+                <IconWrapper
+                  icon={IconNote}
+                  color={colorTheme.primary}
+                  size={24}
+                />
+              ),
               onPress: () => openNewQuickNoteSheet(),
             },
             {
               label: 'Task',
-              icon: <IconCheck color={colorTheme.primary} />,
+              icon: (
+                <IconWrapper
+                  icon={IconCheck}
+                  color={colorTheme.primary}
+                  size={24}
+                />
+              ),
               onPress: () => {},
             },
             {
               label: 'Event',
-              icon: <IconCalendarEvent color={colorTheme.primary} />,
+              icon: (
+                <IconWrapper
+                  icon={IconCalendarEvent}
+                  color={colorTheme.primary}
+                  size={24}
+                />
+              ),
               onPress: () => {},
             },
           ]}
           trigger={(expand) => (
             <FloatingActionButton
               onPress={expand}
-              icon={<IconPlus color={colorTheme.primary} />}
+              icon={
+                <IconWrapper
+                  icon={IconPlus}
+                  color={colorTheme.primary}
+                  size={24}
+                />
+              }
             />
           )}
         />

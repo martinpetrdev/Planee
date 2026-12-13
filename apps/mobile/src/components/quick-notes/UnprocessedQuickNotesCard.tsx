@@ -1,5 +1,6 @@
 import { useReactiveRepository } from '@repo-shared/client-repos';
 import {
+  IconWrapper,
   SegmentedListItem,
   Text,
   useColorTheme,
@@ -26,7 +27,6 @@ export function UnprocessedQuickNotesCard(
   // TODO: Add skeleton
   if (repository.isInitialLoading) return <Text>Loading...</Text>;
 
-  // TODO: Fix icons canceling click
   return (
     <VisibilityTransition
       isVisible={repository.data.length > 0}
@@ -36,8 +36,16 @@ export function UnprocessedQuickNotesCard(
         title={`${repository.data.length} unprocessed notes`}
         description={'Turn them into tasks'}
         onClick={() => router.push('/protected/quick-notes')}
-        leading={<IconInbox color={colorTheme.primary} />}
-        trailing={<IconChevronRight color={colorTheme.primary} />}
+        leading={
+          <IconWrapper icon={IconInbox} color={colorTheme.primary} size={24} />
+        }
+        trailing={
+          <IconWrapper
+            icon={IconChevronRight}
+            color={colorTheme.primary}
+            size={24}
+          />
+        }
         containerColor={colorTheme.secondaryContainer}
       />
     </VisibilityTransition>

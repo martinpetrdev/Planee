@@ -2,6 +2,7 @@ import { useAuth } from '@repo-shared/mobile-auth';
 import {
   Button,
   FlexContainer,
+  IconWrapper,
   Image,
   ScreenShell,
   Spacer,
@@ -64,7 +65,7 @@ export default function Screen() {
               alignmentX={'center'}
               alignmentY={'center'}
             >
-              <IconBrandGoogleFilled />
+              <IconWrapper icon={IconBrandGoogleFilled} />
               <Text paddingLeft={8}>Continue with Google</Text>
             </FlexContainer>
           </Button>

@@ -1,6 +1,5 @@
 import { DropdownMenu as DM, DropdownMenuItem } from "@expo/ui/jetpack-compose";
 import { type ReactNode, useState } from "react";
-import { View } from "react-native";
 import {
 	getAlignModifier,
 	type IAlignModifier,
@@ -43,15 +42,7 @@ export function DropdownMenu(props: IDropdownMenuProps) {
 						key={n}
 					>
 						<DropdownMenuItem.LeadingIcon>
-							<View
-								pointerEvents="none"
-								style={{
-									width: 24,
-									alignItems: "center",
-								}}
-							>
-								{i.icon}
-							</View>
+							{i.icon}
 						</DropdownMenuItem.LeadingIcon>
 						<DropdownMenuItem.Text>
 							<Text>{i.label}</Text>

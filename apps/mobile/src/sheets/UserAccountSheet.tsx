@@ -3,6 +3,7 @@ import {
   BottomSheet,
   Button,
   FlexContainer,
+  IconWrapper,
   Text,
   useColorTheme,
 } from '@repo-shared/mobile-ui';
@@ -47,7 +48,11 @@ export function UserAccountSheet(props: IUserAccountSheetProps) {
               alignmentY={'center'}
               alignmentX={'center'}
             >
-              <IconLogout color={colorTheme.primary} size={20} />
+              <IconWrapper
+                icon={IconLogout}
+                color={colorTheme.primary}
+                size={20}
+              />
               <Text paddingLeft={8}>Sign out</Text>
             </FlexContainer>
           </Button>

@@ -1,6 +1,7 @@
 import { useAuth } from '@repo-shared/mobile-auth';
 import {
   FlexContainer,
+  IconWrapper,
   ScreenHeader,
   ScreenShell,
   useColorTheme,
@@ -35,7 +36,11 @@ export function ScreenLayout(props: IScreenLayoutProps) {
                 ? {
                     leadingAction: {
                       icon: (
-                        <IconArrowLeft color={colorTheme.primary} size={28} />
+                        <IconWrapper
+                          icon={IconArrowLeft}
+                          color={colorTheme.primary}
+                          size={28}
+                        />
                       ),
                       onClick: () => router.back(),
                     },
@@ -43,7 +48,11 @@ export function ScreenLayout(props: IScreenLayoutProps) {
                 : {
                     trailingAction: {
                       icon: (
-                        <IconSettings color={colorTheme.primary} size={28} />
+                        <IconWrapper
+                          icon={IconSettings}
+                          color={colorTheme.primary}
+                          size={28}
+                        />
                       ),
                       onClick: () => router.push('/protected/settings'),
                     },
