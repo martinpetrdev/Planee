@@ -1,0 +1,19 @@
+apps/api/src/shared/sync/application/handlers/sync.command-handler.ts
+  h_e494102df73193 9,19,34,53-56
+  h_e494102df73193 57-59
+shared/contracts/src/api/Event.ts
+  h_e494102df73193 5-6
+apps/api/src/shared/sync/application/events/sync-commit-created.event.ts
+  h_e494102df73193 1-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "78c05ef89bcde0657899e75c21a174749f10562d",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
