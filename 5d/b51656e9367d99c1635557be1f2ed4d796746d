@@ -1,0 +1,25 @@
+apps/mobile/src/providers/SyncEngineProvider.tsx
+  h_e494102df73193 42
+  s_923a31912fda19::t_cbd29ddbc38169 41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5db51656e9367d99c1635557be1f2ed4d796746d",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_923a31912fda19": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e9d90ae5-692e-4561-8010-d39239fb1090",
+        "model": "unknown"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
