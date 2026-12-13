@@ -15,6 +15,8 @@ export function getSyncApiModule(connection: AxiosInstance) {
 			const { data } = await connection.post<SyncResponse>(
 				buildURL(ApiVersion.v1, [MODULE_PATH]),
 				body,
+				// @ai/created(Claude Opus 5.5): Timeout so a request cut off by a network drop fails instead of hanging the sync loop forever (RN sets no socket timeout).
+				{ timeout: 15_000 },
 			);
 
 			return data;

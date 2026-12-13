@@ -52,6 +52,7 @@
     "@repo-shared/client-repos": "workspace:*",
     "ulid": "^3.0.2",
     "zod": "^4.6.7",
+    "expo-network": "^58.0.6",
     "@repo-shared/contracts": "workspace:*",
     "@repo-shared/api-client": "workspace:*",
     "@repo-shared/utils": "workspace:*"

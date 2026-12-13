@@ -203,6 +203,9 @@ importers:
       expo-localization:
         specifier: ^58.0.5
         version: 58.0.5(81037f1d19068c5ed37d9bb1ac659d1e)
+      expo-network:
+        specifier: ^58.0.6
+        version: 58.0.6(81037f1d19068c5ed37d9bb1ac659d1e)
       expo-notifications:
         specifier: ^58.1.9
         version: 58.1.9(2c0239787c2dffb43b0c3217a8f104e0)
@@ -4252,6 +4255,12 @@ packages:
 
   expo-modules-macros@0.33.0:
     resolution: {integrity: sha512-ddrT2jbYPYmiHmzcYOixRemFUUK9qQEb5pOBWgoFoW0gj3sGld1CZX0GwblUXeZMyEX65S9vc1bEhIAGVDRA9w==}
+
+  expo-network@58.0.6:
+    resolution: {integrity: sha512-4Kh1ogvxetDiR9IJwHUCYUoY7iQ4uvDQlcNWH33UqFgc4EVCOvijTh1P2ntdWza3aaskXnGzk510yyu7SRGVmQ==}
+    peerDependencies:
+      expo: '*'
+      react: '*'
 
   expo-notifications@58.1.9:
     resolution: {integrity: sha512-Zhixn1+3hdd+XqwAwnNqggePs+/fcwERoBxrxTaJjfEMA0N9Q4RPm2iIsBuzKxrccRBJz0BMF2QULQXoA5yGtw==}
@@ -11825,6 +11834,30 @@ snapshots:
       '@expo/modules-macros-linux-x64': 0.33.0
       '@expo/modules-macros-win32-arm64': 0.33.0
       '@expo/modules-macros-win32-x64': 0.33.0
+
+  expo-network@58.0.6(81037f1d19068c5ed37d9bb1ac659d1e):
+    dependencies:
+      expo: 58.0.26(1909ad63790e4a802c770956e3b29a18)
+      react: 19.3.0
+    transitivePeerDependencies:
+      - '@expo/dom-webview'
+      - '@expo/log-box'
+      - '@expo/metro-runtime'
+      - '@expo/ui'
+      - '@types/react'
+      - expo-constants
+      - expo-linking
+      - expo-router
+      - expo-symbols
+      - expo-widgets
+      - react-dom
+      - react-native
+      - react-native-gesture-handler
+      - react-native-reanimated
+      - react-native-safe-area-context
+      - react-native-screens
+      - react-native-web
+      - react-native-worklets
 
   expo-notifications@58.1.9(2c0239787c2dffb43b0c3217a8f104e0):
     dependencies:
