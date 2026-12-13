@@ -6,6 +6,7 @@ import {
   syncMutations,
 } from '@repo-shared/sync-protocol';
 
+import { EventDispatcher } from '../../../events/application/event.dispatcher.ts';
 import { UnitOfWorkPort } from '../../../ports/unit-of-work.port.ts';
 import { NewSyncClient } from '../../domain/models/new.sync-client.ts';
 import { NewSyncCommit } from '../../domain/models/new.sync-commit.ts';
@@ -15,6 +16,7 @@ import { IConflict } from '../../ports/sync-entity-mutator.port.ts';
 import { UserSyncSeqRepositoryPort } from '../../ports/user-sync-seq-repository.port.ts';
 import { RecordSyncCommitCommand } from '../commands/record-sync-commit.command.ts';
 import { MutationArray, SyncCommand } from '../commands/sync.command.ts';
+import { SyncCommitCreatedEvent } from '../events/sync-commit-created.event.ts';
 import { SyncEntityMutatorRegistry } from '../sync-entity-mutator.registry.ts';
 import { SyncEntitySourceRegistry } from '../sync-entity-source.registry.ts';
 
@@ -29,6 +31,7 @@ export class SyncCommandHandler {
     private readonly syncClientRepository: SyncClientRepositoryPort,
     private readonly entitySourceRegistry: SyncEntitySourceRegistry,
     private readonly entityMutatorRegistry: SyncEntityMutatorRegistry,
+    private readonly events: EventDispatcher,
   ) {}
 
   // TODO: Add distributed lock/unit of work with locking (to prevent race conditions)
@@ -44,6 +47,13 @@ export class SyncCommandHandler {
         userId: command.userId,
         mutationType: command.mutationType,
         args: command.args,
+      }),
+    );
+
+    await this.events.publish(
+      new SyncCommitCreatedEvent({
+        seq: newSeq,
+        userId: command.userId,
       }),
     );
 
