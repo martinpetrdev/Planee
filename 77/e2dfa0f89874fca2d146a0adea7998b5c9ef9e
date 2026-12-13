@@ -1,0 +1,39 @@
+shared/utils/src/timing/debounce.ts
+  h_e494102df73193 1-15
+apps/mobile/package.json
+  h_e494102df73193 56-57
+apps/mobile/src/app/protected/_layout.tsx
+  h_e494102df73193 5,16
+apps/mobile/src/providers/SyncEngineProvider.tsx
+  h_e494102df73193 1-2,8,31,34-36,42-43
+  h_e494102df73193 37
+apps/mobile/src/providers/ServerEventsProvider.tsx
+  h_e494102df73193 1-63
+shared/api-client/package.json
+  h_e494102df73193 19
+shared/api-client/src/api.ts
+  h_e494102df73193 1,13
+shared/utils/src/index.ts
+  h_e494102df73193 1
+shared/api-client/src/modules/events.ts
+  h_e494102df73193 1-20
+shared/utils/package.json
+  h_e494102df73193 1-21
+.idea/adbToolbox.xml
+  h_e494102df73193 1-33
+pnpm-lock.yaml
+  h_e494102df73193 152-154,328-330,533-538,14533-14538
+shared/utils/tsconfig.json
+  h_e494102df73193 1-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "77e2dfa0f89874fca2d146a0adea7998b5c9ef9e",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
