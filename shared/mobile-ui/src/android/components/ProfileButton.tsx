@@ -31,8 +31,13 @@ export function ProfileButton(props: IProfileButtonProps) {
 			contentAlignment={"center"}
 		>
 			<Text typography={"bodyLarge"} color={colorTheme.onPrimaryContainer}>
-				{props.name.split(" ")[0]![0]!}
-				{props.name.split(" ")[1]![0]!}
+				{/* @ai/assisted(Claude Opus 5.5): Made initials safe for empty and single-word names (crashed on logout). */}
+				{props.name
+					.split(" ")
+					.filter(Boolean)
+					.slice(0, 2)
+					.map((word) => word[0])
+					.join("")}
 			</Text>
 		</Box>
 	);
