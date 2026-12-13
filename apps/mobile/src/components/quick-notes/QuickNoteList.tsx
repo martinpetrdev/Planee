@@ -116,11 +116,12 @@ function QuickNoteItem(props: IQuickNoteItemProps) {
   );
 }
 
+// @ai/created(Claude Opus 5.5): Formats the creation time, with the date when not from today. Same-day check uses hasSame, as diffNow() is in milliseconds and its .days was always 0.
 function getFormattedCreationTime(quickNote: IQuickNoteRepositoryItem) {
   const instance = DateTime.fromJSDate(new Date(quickNote.createdAt));
 
-  // Check if same day
-  if (instance.diffNow().days === 0) return instance.toFormat('HH:mm');
+  if (instance.hasSame(DateTime.now(), 'day'))
+    return instance.toFormat('HH:mm');
 
   return instance.toFormat('dd. MM. yyyy - HH:mm');
 }
