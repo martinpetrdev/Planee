@@ -1,216 +1,162 @@
-import { useMaterialColors } from '@expo/ui/jetpack-compose';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
-import { ToastAndroid } from 'react-native';
-
+import { UpdateQuickNote, UpdateQuickNoteSchema } from '@repo-shared/contracts';
 import {
-  AlertDialog,
   BottomSheet,
-  type BottomSheetRef,
   Button,
-  Card,
-  Column,
-  type IAlertDialogRef,
-  Icon,
+  ButtonState,
+  Dialog,
+  FlexContainer,
+  IconWrapper,
   Input,
-  Row,
   Spacer,
   Text,
-  useNativeState,
-  useSnackbar,
-} from '@repo/mobile-ui';
+  useColorTheme,
+  useForm,
+} from '@repo-shared/mobile-ui';
+import { IconTrash } from '@tabler/icons-react-native';
+import { ReactNode, useCallback, useState } from 'react';
 
-import { API } from '@/api/api';
-import {
-  CreateQuickNoteDto,
-  deleteQuickNote,
-  QuickNoteResponseDto,
-  updateQuickNote,
-} from '@/api/modules/quick-notes';
-import { useQuickNoteRepository } from '@/repositories/quickNote.repository';
-import { CreateTaskSheet } from '@/sheets/CreateTaskSheet';
+import { useQuickNoteManager } from '@/logic/quick-notes/QuickNoteManager.tsx';
+import { IQuickNoteRepositoryItem } from '@/repositories/QuickNoteRepository.ts';
 
 interface IUpdateQuickNoteSheetProps {
-  quickNote: QuickNoteResponseDto;
-  onClose: () => void;
+  quickNote: IQuickNoteRepositoryItem;
+  trigger: (open: () => void) => ReactNode | ReactNode[];
 }
 
 export function UpdateQuickNoteSheet(props: IUpdateQuickNoteSheetProps) {
-  const sheetRef = useRef<BottomSheetRef | null>(null);
-  const createTaskSheetRef = useRef<BottomSheetRef | null>(null);
+  const colorTheme = useColorTheme();
 
-  const textState = useNativeState(props.quickNote.text);
+  const [open, setOpen] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isDeletingSuccess, setIsDeletingSuccess] = useState(false);
 
-  const confirmDeletionDialogRef = useRef<IAlertDialogRef>(null);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-
-  const materialColors = useMaterialColors();
-  const snackbar = useSnackbar();
-  const queryClient = useQueryClient();
-
-  const { refetch: refetchQuickNoteRepository } = useQuickNoteRepository();
-
-  const { isPending, mutate } = useMutation({
-    mutationKey: ['quick-notes', props.quickNote.id, 'update'],
-    mutationFn: async (dto: CreateQuickNoteDto) =>
-      await updateQuickNote(props.quickNote.id, dto),
-    onError: (e) => {
-      const error = API.parseError(e);
-
-      if (
-        error &&
-        'fields' in error &&
-        Object.keys(error.fields ?? {}).length > 0
-      )
-        setFieldErrors(error.fields!);
-      else
-        ToastAndroid.show(
-          error?.message ?? 'Unknown error',
-          ToastAndroid.SHORT,
-        );
-    },
-    onSuccess: () => {
-      close();
-      void snackbar.show({
-        message: 'Quick note updated!',
-        duration: 'short',
-        withDismissAction: true,
-      });
-
-      refetchQuickNoteRepository();
-    },
+  const quickNoteManager = useQuickNoteManager();
+  const form = useForm(UpdateQuickNoteSchema, {
+    text: props.quickNote.text,
   });
 
-  const { mutate: deleteNote } = useMutation({
-    mutationKey: ['quick-note', props.quickNote.id, 'delete'],
-    mutationFn: async () => await deleteQuickNote(props.quickNote.id),
-    onError: (e) => {
-      const error = API.parseError(e);
+  const close = useCallback(() => {
+    if (isUpdating || isDeleting) return;
 
-      if (
-        error &&
-        'fields' in error &&
-        Object.keys(error.fields ?? {}).length > 0
-      )
-        setFieldErrors(error.fields!);
-      else
-        ToastAndroid.show(
-          error?.message ?? 'Unknown error',
-          ToastAndroid.SHORT,
-        );
+    setIsUpdating(false);
+    setIsDeleting(false);
+    setIsSuccess(false);
+    setIsDeletingSuccess(false);
+    setOpen(false);
+    form.reset();
+  }, [form, isUpdating, isDeleting]);
+
+  const update = useCallback(
+    async (data: UpdateQuickNote) => {
+      setIsUpdating(true);
+
+      await quickNoteManager.update(props.quickNote.id, data);
+
+      setIsUpdating(false);
+      setIsSuccess(true);
+
+      setTimeout(() => close(), 500);
     },
-    onSuccess: () => {
-      close();
-      void snackbar.show({
-        message: 'Quick note deleted!',
-        duration: 'short',
-        withDismissAction: true,
-      });
+    [close, quickNoteManager, props.quickNote.id],
+  );
 
-      refetchQuickNoteRepository();
-    },
-  });
+  const remove = useCallback(async () => {
+    setIsDeleting(true);
 
-  // Mounted only while a quick note is selected - opens itself.
-  useEffect(() => {
-    sheetRef.current?.open();
-  }, []);
+    await quickNoteManager.remove(props.quickNote.id);
 
-  const close = () => {
-    props.onClose();
+    setIsDeleting(false);
+    setIsDeletingSuccess(true);
 
-    sheetRef.current?.close();
-  };
-
-  const submit = () => {
-    mutate({
-      text: textState.value ?? '',
-    });
-  };
+    // @ai/assisted(Claude Opus 5.5): Only closes the sheet after delete; close() reset the form whose native states are already released once the deleted item unmounts.
+    setTimeout(() => setOpen(false), 500);
+  }, [props.quickNote.id, quickNoteManager.remove]);
 
   return (
-    <>
-      <BottomSheet
-        sheetRef={sheetRef}
-        dismissBlocked={isPending}
-        onClose={props.onClose}
-      >
-        <Column padding={24} gap={24}>
-          <Text typography="headlineSmall">Quick note</Text>
-          <Column gap={16}>
-            <Input
-              state={textState}
-              label="What needs to be done?"
-              disabled={isPending}
-              error={fieldErrors?.text}
-            />
-            <Card
-              fillWidth
-              borderRadius={12}
-              onClick={() => createTaskSheetRef.current?.open()}
-            >
-              <Row padding={16} gap={16} verticalAlignment="center">
-                <Icon name="add_task" color={materialColors.primary} />
-                <Column flex>
-                  <Text typography="titleSmall">Convert to task</Text>
-                </Column>
-                <Icon
-                  name="chevron_right"
-                  color={materialColors.onSurfaceVariant}
-                />
-              </Row>
-            </Card>
-          </Column>
-          <Row gap={12} verticalAlignment="center">
-            <Button
-              variant="icon"
-              colorVariant="danger"
-              disabled={isPending}
-              onClick={() => confirmDeletionDialogRef.current?.show()}
-            >
-              <Icon name="delete" />
-            </Button>
-            <Spacer />
-            <Button
-              variant="outlined"
-              onClick={() => close()}
-              disabled={isPending}
-            >
-              Cancel
-            </Button>
-            <Button onClick={() => submit()} loading={isPending}>
-              Save
-            </Button>
-          </Row>
-        </Column>
-      </BottomSheet>
-
-      <AlertDialog
-        dialogRef={confirmDeletionDialogRef}
-        title="Delete quick note?"
-        dismissText="Cancel"
-        confirmText="Delete"
-        confirmColorVariant="danger"
-        onConfirm={() => deleteNote()}
-        onDismiss={() => {}}
-      >
-        <Text default>
-          Are you sure that you want to delete the quick note '
-          {props.quickNote.text.length > 50
-            ? `${props.quickNote.text.slice(0, 50)}...`
-            : props.quickNote.text}
-          '? This action cannot be undone.
+    <Dialog
+      title={'Are you sure?'}
+      body={
+        <Text>
+          Are you sure you want to delete this quick note? This action cannot be
+          undone.
         </Text>
-      </AlertDialog>
+      }
+      confirmButton={(close) => (
+        <Button
+          variant={'danger'}
+          onPress={remove}
+          state={
+            isDeleting
+              ? ButtonState.Loading
+              : isDeletingSuccess
+                ? ButtonState.Success
+                : ButtonState.Normal
+          }
+        >
+          <Text>Delete</Text>
+        </Button>
+      )}
+      dismissButton={(close) => (
+        <Button variant={'text'} onPress={close}>
+          <Text>Cancel</Text>
+        </Button>
+      )}
+      trigger={(openConfirmationDialog) => (
+        <>
+          {props.trigger(() => setOpen(true))}
+          <BottomSheet isOpen={open} onClose={() => close()}>
+            <FlexContainer
+              direction={'column'}
+              padding={24}
+              paddingTop={0}
+              paddingBottom={8}
+              gap={16}
+            >
+              <Text secondaryFont typography="titleLarge">
+                {props.quickNote.text}
+              </Text>
+              <Input
+                label={'What needs to be done?'}
+                state={form.states.text}
+                error={form.errors.text?.join(', ')}
+              />
+              <FlexContainer direction={'row'} gap={8}>
+                <Button
+                  variant={'danger'}
+                  onPress={() => openConfirmationDialog()}
+                >
+                  <FlexContainer direction={'row'}>
+                    <IconWrapper
+                      icon={IconTrash}
+                      size={18}
+                      color={colorTheme.onError}
+                    />
+                  </FlexContainer>
+                </Button>
 
-      <CreateTaskSheet
-        sheetRef={createTaskSheetRef}
-        referenceQuickNote={props.quickNote}
-        onCreated={() => {
-          close();
-          refetchQuickNoteRepository();
-        }}
-      />
-    </>
+                <Spacer />
+                <Button variant={'text'} onPress={() => setOpen(false)}>
+                  <Text>Cancel</Text>
+                </Button>
+                <Button
+                  onPress={() => form.submit((data) => update(data))}
+                  state={
+                    isUpdating
+                      ? ButtonState.Loading
+                      : isSuccess
+                        ? ButtonState.Success
+                        : ButtonState.Normal
+                  }
+                >
+                  <Text>Save</Text>
+                </Button>
+              </FlexContainer>
+            </FlexContainer>
+          </BottomSheet>
+        </>
+      )}
+    />
   );
 }
