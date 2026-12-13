@@ -1,8 +1,11 @@
+import { EventType } from '@repo-shared/contracts';
+import { debounce } from '@repo-shared/utils';
 import { createContext, PropsWithChildren, useEffect, useMemo } from 'react';
 
 import { useApi } from '@/hooks/useApi.ts';
 import { createPatchAppliers } from '@/logic/sync/PatchAppliers.ts';
 import { SyncEngine } from '@/logic/sync/SyncEngine.ts';
+import { useServerEvent } from '@/providers/ServerEventsProvider.tsx';
 import { useQuickNoteRepository } from '@/repositories/QuickNoteRepository.ts';
 import { useSyncPendingMutationRepository } from '@/repositories/SyncPendingMutationRepository.ts';
 
@@ -25,15 +28,19 @@ export function SyncEngineProvider(props: ISyncEngineProviderProps) {
           quickNote: quickNoteRepository,
         }),
       ),
-    [api, syncPendingMutationRepository],
+    [api, syncPendingMutationRepository, quickNoteRepository],
   );
+
+  useServerEvent(EventType.SyncCommitCreated, () => {
+    engine.requestSync();
+  });
 
   useEffect(() => {
     engine.requestSync();
 
     const offMutation = syncPendingMutationRepository.onMutation(() =>
-      engine.requestSync(),
-    ); // TODO: Debounce (500ms)
+      debounce(engine.requestSync, 500),
+    );
     // TODO: Add network state listener
 
     return () => {
