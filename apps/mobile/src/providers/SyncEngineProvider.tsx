@@ -38,8 +38,8 @@ export function SyncEngineProvider(props: ISyncEngineProviderProps) {
   useEffect(() => {
     engine.requestSync();
 
-    const offMutation = syncPendingMutationRepository.onMutation(() =>
-      debounce(engine.requestSync, 500),
+    const offMutation = syncPendingMutationRepository.onMutation(
+      debounce(() => engine.requestSync(), 500),
     );
     // TODO: Add network state listener
 
