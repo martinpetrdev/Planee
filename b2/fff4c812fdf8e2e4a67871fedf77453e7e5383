@@ -1,0 +1,34 @@
+apps/mobile/src/providers/ServerEventsProvider.tsx
+  s_21dccf93f92b65::t_0f2fd194361689 8,23-24,27-28,34,38,41,44
+  s_21dccf93f92b65::t_a57b00a83b5934 20
+  s_21dccf93f92b65::t_f9dff5ab36ba3c 2
+apps/mobile/package.json
+  h_e494102df73193 55
+shared/api-client/src/modules/sync.ts
+  s_21dccf93f92b65::t_a57b00a83b5934 18-19
+apps/mobile/src/providers/SyncEngineProvider.tsx
+  s_21dccf93f92b65::t_0f2fd194361689 3,22,40,42-43,45
+pnpm-lock.yaml
+  s_21dccf93f92b65::t_2fd0d1dff4f756 206-208,4259-4264,11838-11861
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b2fff4c812fdf8e2e4a67871fedf77453e7e5383",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_21dccf93f92b65": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dfff6830-3010-4121-b9fc-187efd401c04",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
