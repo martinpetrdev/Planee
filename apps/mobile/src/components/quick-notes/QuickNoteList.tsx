@@ -2,16 +2,17 @@ import { useReactiveRepository } from '@repo-shared/client-repos';
 import {
   Button,
   FlexContainer,
+  getSegmentShape,
   IconBadge,
   IconWrapper,
-  SegmentedList,
+  LazyList,
   SegmentedListItem,
   Text,
   useColorTheme,
 } from '@repo-shared/mobile-ui';
 import { IconPencilFilled, IconPlus } from '@tabler/icons-react-native';
 import { DateTime } from 'luxon';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, useCallback } from 'react';
 
 import {
   IQuickNoteRepositoryItem,
@@ -20,9 +21,20 @@ import {
 import { NewQuickNoteSheet } from '@/sheets/NewQuickNoteSheet.tsx';
 import { UpdateQuickNoteSheet } from '@/sheets/UpdateQuickNoteSheet.tsx';
 
-// @ai/assisted(Claude Opus 5.5): Kept the new-note sheet mounted above the empty/list switch so creating the first note does not unmount it mid-close.
+// @ai/assisted(Claude Opus 5.5): Kept the new-note sheet mounted above the empty/list switch and made the list scrollable with LazyList.
 export function QuickNoteList() {
   const repository = useReactiveRepository(QuickNoteRepository);
+  const count = repository.data.length;
+
+  const renderItem = useCallback(
+    (quickNote: IQuickNoteRepositoryItem, index: number) => (
+      <QuickNoteItem
+        quickNote={quickNote}
+        shape={getSegmentShape(index, count)}
+      />
+    ),
+    [count],
+  );
 
   // TODO: Add skeleton/spinner
   if (repository.isInitialLoading) return <Text>Loading...</Text>;
@@ -33,11 +45,14 @@ export function QuickNoteList() {
         repository.data.length === 0 ? (
           <QuickNoteEmptyState onCreate={openSheet} />
         ) : (
-          <SegmentedList>
-            {repository.data.map((quickNote) => (
-              <QuickNoteItem key={quickNote.id} quickNote={quickNote} />
-            ))}
-          </SegmentedList>
+          <LazyList
+            data={repository.data}
+            keyExtractor={getQuickNoteKey}
+            renderItem={renderItem}
+            gap={2}
+            cornerRadius={16}
+            fadeBottom
+          />
         )
       }
     />
@@ -75,13 +90,16 @@ function QuickNoteEmptyState(props: { onCreate: () => void }) {
   );
 }
 
+function getQuickNoteKey(quickNote: IQuickNoteRepositoryItem) {
+  return quickNote.id;
+}
+
 interface IQuickNoteItemProps {
   quickNote: IQuickNoteRepositoryItem;
-  // Injected by SegmentedList
   shape?: ComponentProps<typeof SegmentedListItem>['shape'];
 }
 
-// @ai/assisted(Claude Opus 5.5): Forwarded the shape injected by SegmentedList so inner items get the smaller corner radius.
+// @ai/assisted(Claude Opus 5.5): Forwarded the segment shape from the list so inner items get the smaller corner radius.
 function QuickNoteItem(props: IQuickNoteItemProps) {
   return (
     <UpdateQuickNoteSheet
