@@ -1,5 +1,5 @@
 import type { Children } from "@repo-shared/mobile-utils";
-import { StyleSheet } from "react-native";
+import { StyleSheet, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, {
 	Defs,
@@ -16,9 +16,11 @@ interface IScreenShellProps {
 	gradient?: boolean;
 }
 
-// @ai/assisted(Claude Opus 5.5): Added the optional Material You radial glows and a tiled turbulence grain behind the Compose host.
+// @ai/assisted(Claude Opus 5.5, Claude Opus 5.6): Added the optional Material You radial glows and a tiled turbulence grain behind the Compose host, sized from the window so the glow is the same on every screen.
 export function ScreenShell(props: IScreenShellProps) {
 	const theme = useColorTheme();
+
+	const { width, height } = useWindowDimensions();
 
 	return (
 		<SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
@@ -74,9 +76,16 @@ export function ScreenShell(props: IScreenShellProps) {
 							/>
 						</Pattern>
 					</Defs>
-					<Rect width="100%" height="100%" fill="url(#glowPrimary)" />
-					<Rect width="100%" height="100%" fill="url(#glowSecondary)" />
-					<Rect width="100%" height="100%" fill="url(#grain)" opacity={0.06} />
+
+					{/* Not "100%", but width/height: on Android react-native-svg keeps percent sizes from the first paint, before the tab bar inset arrives */}
+					<Rect width={width} height={height} fill="url(#glowPrimary)" />
+					<Rect width={width} height={height} fill="url(#glowSecondary)" />
+					<Rect
+						width={width}
+						height={height}
+						fill="url(#grain)"
+						opacity={0.06}
+					/>
 				</Svg>
 			)}
 			<ComponentHost>{props.children}</ComponentHost>
