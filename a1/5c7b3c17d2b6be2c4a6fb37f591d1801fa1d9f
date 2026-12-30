@@ -1,0 +1,40 @@
+shared/contracts/src/api/schemas/tasks/TaskResponse.schema.ts
+  h_e494102df73193 13
+apps/mobile/src/SqliteMigrations.ts
+  h_e494102df73193 8,13,19-28
+  s_aacea5bacf4959::t_f678ed7bd023cf 29
+apps/mobile/src/providers/SyncEngineProvider.tsx
+  h_e494102df73193 12,23,33,36
+apps/mobile/src/repositories/TaskRepository.ts
+  h_e494102df73193 1-4,7-70
+  s_aacea5bacf4959::t_0ed54366667740 5-6
+apps/api/src/tasks/domain/models/existing.task.ts
+  s_aacea5bacf4959::t_d90bbfffd7e067 37
+  s_aacea5bacf4959::t_214fbe5a83c051 17-20
+  s_aacea5bacf4959::t_5570d6eebe83ef 5,11
+apps/mobile/src/providers/RepositoriesProvider.tsx
+  h_e494102df73193 6,13
+apps/mobile/src/logic/sync/PatchAppliers.ts
+  h_e494102df73193 3,7,16,32-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a15c7b3c17d2b6be2c4a6fb37f591d1801fa1d9f",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_aacea5bacf4959": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bc5a6138-08aa-4b54-9547-65440d3b447d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
