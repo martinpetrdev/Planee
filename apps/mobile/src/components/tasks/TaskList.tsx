@@ -11,32 +11,27 @@ import {
   useColorTheme,
 } from '@repo-shared/mobile-ui';
 import { DateTime, Duration } from 'luxon';
-import { type ComponentProps, useCallback } from 'react';
+import { type ComponentProps, useMemo } from 'react';
 
 import {
   ITaskRepositoryItem,
   TaskRepository,
 } from '@/repositories/TaskRepository.ts';
+import { groupTasksByDay } from '@/utils/groupTasksByDay.ts';
 
+// @ai/assisted(Claude Opus 5.6): Flattened the day groups into header and task rows, so the grouped list still renders lazily.
 export function TaskList() {
   const repository = useReactiveRepository(TaskRepository);
-  const count = repository.data.length;
-
-  const renderItem = useCallback(
-    (task: ITaskRepositoryItem, index: number) => (
-      <TaskItem task={task} shape={getSegmentShape(index, count)} />
-    ),
-    [count],
-  );
+  const rows = useMemo(() => getRows(repository.data), [repository.data]);
 
   // TODO: Add skeleton/spinner
   if (repository.isInitialLoading) return <Text>Loading...</Text>;
 
   return (
     <LazyList
-      data={repository.data}
-      keyExtractor={getTaskKey}
-      renderItem={renderItem}
+      data={rows}
+      keyExtractor={getRowKey}
+      renderItem={renderRow}
       gap={2}
       cornerRadius={16}
       fadeBottom
@@ -44,8 +39,32 @@ export function TaskList() {
   );
 }
 
-function getTaskKey(task: ITaskRepositoryItem) {
-  return task.id;
+type TaskListRow = { title: string } | ITaskItemProps;
+
+// @ai/created(Claude Opus 5.6): Turns each day group into a header row followed by its tasks, with corners rounded per group.
+function getRows(tasks: ITaskRepositoryItem[]): TaskListRow[] {
+  return groupTasksByDay(tasks).flatMap((group) => [
+    { title: group.title },
+    ...group.tasks.map((task, index) => ({
+      task,
+      shape: getSegmentShape(index, group.tasks.length),
+    })),
+  ]);
+}
+
+function getRowKey(row: TaskListRow) {
+  return 'task' in row ? row.task.id : row.title;
+}
+
+// @ai/created(Claude Opus 5.6): Renders a day header or a task depending on the row.
+function renderRow(row: TaskListRow) {
+  if ('task' in row) return <TaskItem {...row} />;
+
+  return (
+    <Text typography={'titleSmall'} paddingTop={16} paddingBottom={8}>
+      {row.title}
+    </Text>
+  );
 }
 
 interface ITaskItemProps {
@@ -66,7 +85,7 @@ function TaskItem(props: ITaskItemProps) {
           <Text typography={'bodyLarge'}>{props.task.title}</Text>
           <FlexContainer direction={'row'} alignmentY={'center'} gap={8}>
             <Text typography={'bodyMedium'} color={colorTheme.onSurfaceVariant}>
-              {`${getFormattedDueDate(props.task)} · ${getFormattedDuration(props.task)}`}
+              {`${getFormattedDueTime(props.task)} · ${getFormattedDuration(props.task)}`}
             </Text>
             {props.task.priority === TaskPriority.Low && (
               <Badge label={'Low priority'} color={'secondary'} />
@@ -81,13 +100,9 @@ function TaskItem(props: ITaskItemProps) {
   );
 }
 
-// @ai/created(Claude Opus 5.6): Formats the due date as a time for tasks due today and as a date otherwise.
-function getFormattedDueDate(task: ITaskRepositoryItem) {
-  const dueDate = DateTime.fromISO(task.dueDate);
-
-  return dueDate.toFormat(
-    dueDate.hasSame(DateTime.now(), 'day') ? 'HH:mm' : 'dd. MM. yyyy',
-  );
+// @ai/created(Claude Opus 5.6): Formats the due date as a time, the day is in the group header.
+function getFormattedDueTime(task: ITaskRepositoryItem) {
+  return DateTime.fromISO(task.dueDate).toFormat('HH:mm');
 }
 
 // @ai/assisted(Claude Opus 5.6): Moved the author's duration label from the previous task card into a helper.
