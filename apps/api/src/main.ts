@@ -53,6 +53,7 @@ export class Program {
         },
         Application: {
           'quick-notes': 'Endpoints for managing quick notes',
+          tasks: 'Endpoints for managing tasks',
           events: 'Endpoints for event streaming',
           keys: 'Endpoints for key management',
           sync: 'Endpoints for synchronization',

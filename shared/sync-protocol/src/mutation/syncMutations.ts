@@ -1,8 +1,8 @@
 // @ai/created(Claude Opus 5.5): Mapped each mutation type to its entity type and commit type in one place.
 
-import { SyncEntityType, SyncMutationType } from "@repo-shared/contracts";
+import {SyncEntityType, SyncMutationType} from "@repo-shared/contracts";
 
-import { CommitType } from "../commit/Commit.ts";
+import {CommitType} from "../commit/Commit.ts";
 
 export const syncMutations: Record<
 	SyncMutationType,
@@ -20,4 +20,8 @@ export const syncMutations: Record<
 		entityType: SyncEntityType.QuickNote,
 		commitType: CommitType.Delete,
 	},
+	[SyncMutationType.TaskCreate]: {
+		entityType: SyncEntityType.Task,
+		commitType: CommitType.Create,
+	}
 };

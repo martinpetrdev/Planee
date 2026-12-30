@@ -1,0 +1,62 @@
+import { Injectable } from '@nestjs/common';
+import {
+  SyncEntityType,
+  SyncMutationType,
+  TaskPriority,
+} from '@repo-shared/contracts';
+
+import { EventDispatcher } from '../../../shared/events/application/event.dispatcher.ts';
+import { UnitOfWorkPort } from '../../../shared/ports/unit-of-work.port.ts';
+import { RecordSyncCommitCommand } from '../../../shared/sync/application/commands/record-sync-commit.command.ts';
+import { SyncCommandHandler } from '../../../shared/sync/application/handlers/sync.command-handler.ts';
+import { NewTask } from '../../domain/models/new.task.ts';
+import { TaskRepositoryPort } from '../../ports/task-repository.port.ts';
+import { CreateTaskCommand } from '../commands/create-task.command.ts';
+import { TaskCreatedEvent } from '../events/task-created.event.ts';
+
+@Injectable()
+export class TaskCommandHandler {
+  constructor(
+    private readonly uow: UnitOfWorkPort,
+    private readonly events: EventDispatcher,
+    private readonly sync: SyncCommandHandler,
+    private readonly repository: TaskRepositoryPort,
+  ) {}
+
+  public async handleCreate(command: CreateTaskCommand) {
+    const insertedEntity = await this.uow.execute(async () => {
+      const insertedEntity = await this.repository.insert(
+        NewTask.create({
+          id: command.id,
+          title: command.title,
+          dueDate: new Date(command.dueDate),
+          expectedDurationSeconds: command.expectedDurationSeconds,
+          priority: command.priority as TaskPriority,
+          userId: command.userId,
+        }),
+      );
+
+      await this.sync.record(
+        new RecordSyncCommitCommand({
+          userId: command.userId,
+          entityId: insertedEntity.id,
+          entityType: SyncEntityType.Task,
+          mutationType: SyncMutationType.TaskCreate,
+          clientId: command.clientId,
+          args: insertedEntity.toObject(),
+        }),
+      );
+
+      return insertedEntity;
+    });
+
+    await this.events.publish(
+      new TaskCreatedEvent({
+        id: insertedEntity.id,
+        userId: insertedEntity.userId,
+      }),
+    );
+
+    return insertedEntity;
+  }
+}

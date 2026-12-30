@@ -90,12 +90,14 @@ export class DbSyncCommitRepository extends SyncCommitRepositoryPort {
   private domainToPrismaEntityType(type: SyncEntityType) {
     return {
       [SyncEntityType.QuickNote]: PrismaSyncEntityType.QuickNote,
+      [SyncEntityType.Task]: PrismaSyncEntityType.Task,
     }[type];
   }
 
   private prismaToDomainEntityType(type: PrismaSyncEntityType) {
     return {
       [PrismaSyncEntityType.QuickNote]: SyncEntityType.QuickNote,
+      [PrismaSyncEntityType.Task]: SyncEntityType.Task,
     }[type];
   }
 

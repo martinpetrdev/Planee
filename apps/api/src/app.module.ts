@@ -16,9 +16,16 @@ import { CryptoModule } from './shared/crypto/crypto.module.ts';
 import { EventsModule } from './shared/events/events.module.ts';
 import { SyncModule } from './shared/sync/sync.module.ts';
 import { UnitOfWorkModule } from './shared/unit-of-work.module.ts';
+import { TasksModule } from './tasks/tasks.module.ts';
 import { UsersModule } from './users/users.module.ts';
 
-const ApiModules = [HealthModule, UsersModule, QuickNotesModule, KeysModule];
+const ApiModules = [
+  HealthModule,
+  UsersModule,
+  QuickNotesModule,
+  KeysModule,
+  TasksModule,
+];
 
 @Module({
   imports: [

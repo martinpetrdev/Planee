@@ -1,0 +1,72 @@
+import { Injectable } from '@nestjs/common';
+import { TaskPriority as DomainTaskPriority } from '@repo-shared/contracts';
+import { Prisma, Task, TaskPriority } from '@repo-shared/database';
+
+import { UnitOfWorkPort } from '../../../shared/ports/unit-of-work.port.ts';
+import { ExistingTask } from '../../domain/models/existing.task.ts';
+import { NewTask } from '../../domain/models/new.task.ts';
+import { TaskRepositoryPort } from '../../ports/task-repository.port.ts';
+
+@Injectable()
+export class DbTaskRepository extends TaskRepositoryPort {
+  constructor(private readonly uow: UnitOfWorkPort) {
+    super();
+  }
+
+  private get db() {
+    return this.uow.getClient<Prisma.TransactionClient>();
+  }
+
+  async insert(newTask: NewTask): Promise<ExistingTask> {
+    const insertedEntity = await this.db.task.create({
+      data: {
+        id: newTask.id,
+        name: newTask.title,
+        dueDate: newTask.dueDate,
+        expectedDuration: newTask.expectedDurationSeconds,
+        priority: this.domainToPrismaTaskPriority(newTask.priority),
+        userId: newTask.userId,
+      },
+    });
+
+    return this.prismaToDomainModel(insertedEntity);
+  }
+
+  async findByIds(userId: string, ids: string[]): Promise<ExistingTask[]> {
+    const entities = await this.db.task.findMany({
+      where: {
+        userId: userId,
+        id: {
+          in: ids,
+        },
+      },
+    });
+
+    return entities.map((entity) => this.prismaToDomainModel(entity));
+  }
+
+  private domainToPrismaTaskPriority(domain: DomainTaskPriority): TaskPriority {
+    return {
+      [DomainTaskPriority.Low]: TaskPriority.LOW,
+      [DomainTaskPriority.Medium]: TaskPriority.MEDIUM,
+      [DomainTaskPriority.High]: TaskPriority.HIGH,
+    }[domain];
+  }
+
+  private prismaToDomainTaskPriority(prisma: TaskPriority): DomainTaskPriority {
+    return {
+      [TaskPriority.LOW]: DomainTaskPriority.Low,
+      [TaskPriority.MEDIUM]: DomainTaskPriority.Medium,
+      [TaskPriority.HIGH]: DomainTaskPriority.High,
+    }[prisma];
+  }
+
+  private prismaToDomainModel(prismaModel: Task): ExistingTask {
+    return ExistingTask.fromPersistence({
+      ...prismaModel,
+      title: prismaModel.name,
+      expectedDurationSeconds: prismaModel.expectedDuration,
+      priority: this.prismaToDomainTaskPriority(prismaModel.priority),
+    });
+  }
+}

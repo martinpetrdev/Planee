@@ -96,7 +96,7 @@ export class SyncCommandHandler {
         const source = this.entitySourceRegistry.get(entityType);
         if (!source) throw new Error(`No sync entity source for ${entityType}`);
 
-        return source.findByIds(command.userId, ids);
+        return source.findByIds(command.userId, ids)
       },
     );
 
