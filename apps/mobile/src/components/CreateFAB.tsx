@@ -24,7 +24,7 @@ export function CreateFAB() {
           trigger={(openNewTaskSheet) => (
             <DropdownMenu
               align={'bottomEnd'}
-              offsetX={-24}
+              offsetX={-16}
               items={[
                 {
                   label: 'Quick note',
