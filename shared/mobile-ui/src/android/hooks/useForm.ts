@@ -2,23 +2,26 @@ import { type ObservableState, useNativeState } from "@expo/ui";
 import { useCallback, useState } from "react";
 import { z } from "zod";
 
-// @ai/assisted(Claude Opus 5.5): suggested z.input
-type Values<Schema extends z.ZodObject> = z.input<Schema>;
-type States<Schema extends z.ZodObject> = {
+// @ai/assisted(Claude Opus 5.5, Claude Opus 5.6): suggested z.input; loosened the schema type so transformed and piped object schemas work too.
+type FormSchema = z.ZodType<unknown, Record<string, unknown>>;
+type Values<Schema extends FormSchema> = z.input<Schema>;
+type States<Schema extends FormSchema> = {
 	[Key in keyof Values<Schema>]: ObservableState<Values<Schema>[Key]>;
 };
-type Errors<Schema extends z.ZodObject> = Partial<
-	Record<keyof Values<Schema>, string[]>
+// A piped schema can also report errors on fields that exist only in its output
+type Errors<Schema extends FormSchema> = Partial<
+	Record<keyof Values<Schema> | keyof z.output<Schema>, string[]>
 >;
 
-export function useForm<Schema extends z.ZodObject>(
+// @ai/assisted(Claude Opus 5.6): Took the field names from the initial values, since a transformed schema has no shape.
+export function useForm<Schema extends FormSchema>(
 	zodSchema: Schema,
 	initial: Values<Schema>,
 ) {
 	const states: States<Schema> = {} as States<Schema>;
 
-	for (const key of Object.keys(zodSchema.shape) as (keyof Values<Schema>)[]) {
-		// biome-ignore lint/correctness/useHookAtTopLevel: Schema does never change
+	for (const key of Object.keys(initial) as (keyof Values<Schema>)[]) {
+		// biome-ignore lint/correctness/useHookAtTopLevel: Fields never change
 		states[key] = useNativeState(initial[key]);
 	}
 

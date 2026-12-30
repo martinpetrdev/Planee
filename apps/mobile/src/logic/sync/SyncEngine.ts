@@ -37,7 +37,7 @@ export class SyncEngine {
       } while (this._requestedAgain);
     })()
       .catch((e) => {
-        console.warn('Sync failed.', e);
+        console.warn('Sync failed.', e, (e as any)?.response?.data);
       })
       .finally(() => (this._runningPromise = null));
   }

@@ -25,6 +25,7 @@
     "react-native": "0.86.3",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-svg": "^15.16.1",
+    "react-native-worklets": "0.13.0",
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
@@ -37,6 +38,7 @@
     "react-native": "0.86.3",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-svg": "^15.16.1",
+    "react-native-worklets": "0.13.0",
     "zod": "^4.6.7",
     "@repo-shared/mobile-utils": "workspace:*"
   }
