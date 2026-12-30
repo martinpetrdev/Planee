@@ -9,6 +9,7 @@ import { SyncEngine } from '@/logic/sync/SyncEngine.ts';
 import { useServerEvent } from '@/providers/ServerEventsProvider.tsx';
 import { useQuickNoteRepository } from '@/repositories/QuickNoteRepository.ts';
 import { useSyncPendingMutationRepository } from '@/repositories/SyncPendingMutationRepository.ts';
+import {useTaskRepository} from "@/repositories/TaskRepository.ts";
 
 const SyncEngineContext = createContext<SyncEngine | null>(null);
 
@@ -19,6 +20,7 @@ export function SyncEngineProvider(props: ISyncEngineProviderProps) {
   const syncPendingMutationRepository = useSyncPendingMutationRepository();
 
   const quickNoteRepository = useQuickNoteRepository();
+  const taskRepository = useTaskRepository();
   const online = useNetworkState().isInternetReachable !== false;
 
   const engine = useMemo(
@@ -28,9 +30,10 @@ export function SyncEngineProvider(props: ISyncEngineProviderProps) {
         syncPendingMutationRepository,
         createPatchAppliers({
           quickNote: quickNoteRepository,
+          task: taskRepository
         }),
       ),
-    [api, syncPendingMutationRepository, quickNoteRepository],
+    [api, syncPendingMutationRepository, quickNoteRepository, taskRepository],
   );
 
   useServerEvent(EventType.SyncCommitCreated, () => {

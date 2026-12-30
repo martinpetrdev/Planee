@@ -10,6 +10,7 @@ export const TaskResponseSchema = z.object({
 	expectedDurationSeconds: z.number(),
 	priority: z.enum(TaskPriority),
 	userId: userId,
+	completedAt: z.nullable(dateTime),
 	createdAt: dateTime,
 	updatedAt: dateTime,
 });
