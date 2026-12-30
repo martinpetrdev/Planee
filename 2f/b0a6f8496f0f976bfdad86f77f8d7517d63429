@@ -1,0 +1,56 @@
+shared/mobile-ui/src/android/hooks/useStateValue.ts
+  s_44579eee94357a::t_b1918b19541a06 2-3,5,7,9-12,24-27
+  s_44579eee94357a::t_00ebf548a5f0fa 1,6,8,17-21,23
+  s_44579eee94357a::t_ccb4cb27355123 4,13-16,22
+shared/mobile-ui/package.json
+  s_44579eee94357a::t_3e8d0c51a905a3 28,41
+shared/mobile-ui/src/android/components/base/Input.tsx
+  s_44579eee94357a::t_94aa2fa207c156 2-6,15-17,20,24-26,28,32-37
+apps/mobile/src/components/CreateFAB.tsx
+  h_e494102df73193 15,23-25,33,49,70-71
+  s_44579eee94357a::t_8ac229ec6a52a3 26-32,34-48,50-69,72,74
+shared/mobile-ui/src/android/hooks/useForm.ts
+  s_44579eee94357a::t_86de4db2e5ae6d 5-8,11-13,16-17,23-24
+shared/mobile-ui/src/android/index.ts
+  s_44579eee94357a::t_b93122676798f0 6
+  s_44579eee94357a::t_226f074de3f048 14,26
+shared/mobile-ui/src/android/components/base/SegmentedButton.tsx
+  s_44579eee94357a::t_e0dc58e7d61be5 1-9,11-39,41-51
+  s_44579eee94357a::t_00ebf548a5f0fa 10,40
+apps/mobile/src/logic/sync/SyncEngine.ts
+  h_e494102df73193 40
+apps/mobile/src/sheets/NewTaskSheet.tsx
+  h_e494102df73193 1-169
+shared/mobile-ui/src/android/components/base/DateTimeInput.tsx
+  s_44579eee94357a::t_b93122676798f0 1-103
+shared/mobile-ui/src/android/modifiers/fill.ts
+  s_44579eee94357a::t_b93122676798f0 6,11-12,15,26
+apps/mobile/src/logic/tasks/TaskManager.tsx
+  h_e494102df73193 1-47
+shared/contracts/src/api/schemas/sync/Sync.schema.ts
+  h_e494102df73193 5,48-50
+  s_44579eee94357a::t_4fcc2acb4ce11b 51-53
+pnpm-lock.yaml
+  s_44579eee94357a::t_9489d6208937ee 485-487
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2fb0a6f8496f0f976bfdad86f77f8d7517d63429",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_44579eee94357a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "984a7699-c6e8-45f7-b782-5368b1b07626",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
