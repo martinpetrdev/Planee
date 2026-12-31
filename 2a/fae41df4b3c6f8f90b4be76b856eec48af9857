@@ -1,0 +1,20 @@
+shared/contracts/src/api/schemas/sync/Sync.schema.ts
+  h_e494102df73193 61-66
+apps/mobile/src/logic/tasks/TaskManager.tsx
+  h_e494102df73193 86-110,114
+apps/mobile/src/sheets/UpdateTaskSheet.tsx
+  h_e494102df73193 22,159
+apps/mobile/src/components/tasks/DeleteTaskButton.tsx
+  h_e494102df73193 1-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2afae41df4b3c6f8f90b4be76b856eec48af9857",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
