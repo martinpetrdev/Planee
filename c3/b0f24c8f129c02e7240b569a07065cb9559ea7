@@ -1,0 +1,39 @@
+apps/api/src/tasks/application/handlers/task.command-handler.ts
+  h_e494102df73193 12,17,20,85-87,96,112-141
+  h_e494102df73193 74-84,142
+apps/api/src/tasks/application/events/task-deleted.event.ts
+  h_e494102df73193 1-18
+apps/api/src/quick-notes/application/entity-mutators/quick-note.entity-mutator.ts
+  h_e494102df73193 76,83
+  h_e494102df73193 77-82,84-91
+apps/api/src/tasks/ports/task-repository.port.ts
+  h_e494102df73193 5-9,13
+shared/contracts/src/api/Event.ts
+  h_e494102df73193 8
+apps/api/src/tasks/domain/exceptions/task-not-found.exception.ts
+  h_e494102df73193 1-7
+apps/api/src/tasks/application/entity-mutators/task.entity-mutator.ts
+  h_e494102df73193 10,85-86,91-98
+  h_e494102df73193 87-90,99-100
+apps/api/src/tasks/application/commands/delete-task.command.ts
+  h_e494102df73193 1-21
+apps/api/src/tasks/infrastructure/persistence/db-task.repository.ts
+  h_e494102df73193 10-11,56-62
+  h_e494102df73193 9,12,63-64
+apps/api/src/tasks/presentation/task.controller.ts
+  h_e494102df73193 4,25,28,81-90
+  h_e494102df73193 91-95
+shared/sync-protocol/src/mutation/syncMutations.ts
+  h_e494102df73193 31-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c3b0f24c8f129c02e7240b569a07065cb9559ea7",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
