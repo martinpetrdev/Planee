@@ -19,6 +19,7 @@ import { DateTime } from 'luxon';
 import { ReactNode, useCallback, useState } from 'react';
 import z from 'zod';
 
+import { DeleteTaskButton } from '@/components/tasks/DeleteTaskButton.tsx';
 import { useTaskManager } from '@/logic/tasks/TaskManager.tsx';
 import { ITaskRepositoryItem } from '@/repositories/TaskRepository.ts';
 
@@ -155,6 +156,7 @@ export function UpdateTaskSheet(props: IUpdateTaskSheetProps) {
             />
           </FlexContainer>
           <FlexContainer direction={'row'} gap={8}>
+            <DeleteTaskButton task={props.task} />
             <Spacer />
             <Button variant={'text'} onPress={() => setOpen(false)}>
               <Text>Cancel</Text>

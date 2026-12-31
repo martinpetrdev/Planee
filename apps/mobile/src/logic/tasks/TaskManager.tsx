@@ -83,8 +83,34 @@ export function useTaskManager() {
     ],
   );
 
+  const removeTask = useCallback(
+    async (id: string) => {
+      const existing = await taskRepository.findOne({
+        where: {
+          id,
+        },
+      });
+      if (!existing) throw new Error('Task not found');
+
+      await taskRepository.transaction(async () => {
+        await taskRepository.remove(existing);
+        await syncPendingMutationRepository.enqueue(
+          SyncMutationType.TaskDelete,
+          { id: existing.id },
+        );
+      });
+    },
+    [
+      taskRepository.findOne,
+      taskRepository.remove,
+      syncPendingMutationRepository,
+      taskRepository.transaction,
+    ],
+  );
+
   return {
     create: createTask,
     update: updateTask,
+    remove: removeTask,
   };
 }

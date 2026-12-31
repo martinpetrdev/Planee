@@ -58,6 +58,12 @@ export const SyncSchema = z.object({
 						id: z.ulid(),
 					}),
 				),
+				mutation(
+					SyncMutationType.TaskDelete,
+					z.object({
+						id: z.ulid(),
+					}),
+				),
 			]),
 		)
 		.max(100),
