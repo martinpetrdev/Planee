@@ -1,0 +1,67 @@
+apps/api/src/tasks/presentation/task.controller.ts
+  h_e494102df73193 2-8,20-21,26,56-67,69-70,72
+  s_ba6bac55592f92::t_2b09e99224bcc3 1,68,71,73-77
+shared/contracts/src/api/schemas/tasks/UpdateTask.schema.ts
+  h_e494102df73193 1-5
+shared/contracts/src/api/schemas/sync/Sync.schema.ts
+  h_e494102df73193 6,55-57
+  s_ba6bac55592f92::t_3db10f96581595 58-60
+shared/contracts/src/api/schemas/_index.ts
+  h_e494102df73193 11
+apps/mobile/src/components/tasks/TaskList.tsx
+  h_e494102df73193 20,81-83,88,92,108-109,111-113
+  s_ba6bac55592f92::t_d127e6292db4d4 84-87,89-91,93-107,114
+apps/api/src/tasks/application/commands/update-task.command.ts
+  h_e494102df73193 1-41
+apps/api/src/tasks/domain/models/updated.task.ts
+  h_e494102df73193 1-27
+apps/api/src/tasks/application/events/task-updated.event.ts
+  h_e494102df73193 1-18
+apps/mobile/src/sheets/UpdateTaskSheet.tsx
+  s_ba6bac55592f92::t_ab3afa0ee2f5d8 47,57
+  h_e494102df73193 1-46,48-56,58-179
+apps/api/src/tasks/infrastructure/persistence/db-task.repository.ts
+  h_e494102df73193 8,36-50
+  s_ba6bac55592f92::t_0315138d253a60 51-52
+shared/sync-protocol/src/mutation/syncMutations.ts
+  h_e494102df73193 26-30
+  s_ba6bac55592f92::t_d8c03e6f5bc374 3,5
+apps/api/src/quick-notes/application/entity-mutators/quick-note.entity-mutator.ts
+  h_e494102df73193 72
+apps/api/src/tasks/application/handlers/task.command-handler.ts
+  h_e494102df73193 13,16,18,65-103
+  s_ba6bac55592f92::t_4ccdbcca1bce91 104
+apps/api/src/tasks/application/entity-mutators/task.entity-mutator.ts
+  h_e494102df73193 2,10,61-62,68-88
+  s_ba6bac55592f92::t_b10f172e0bf923 63-67,89-92
+shared/contracts/src/api/Event.ts
+  h_e494102df73193 7
+apps/api/src/tasks/ports/task-repository.port.ts
+  h_e494102df73193 3,7
+shared/contracts/src/sync.ts
+  h_e494102df73193 3,11-13
+apps/mobile/src/logic/tasks/TaskManager.tsx
+  h_e494102df73193 5-6,46-83,88
+  s_ba6bac55592f92::t_11515cf0f1f07e 84-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ff5bc9ec22deb7776da741c0e7482813bef382be",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_ba6bac55592f92": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "823a8d57-80b5-4d2e-86ab-071e8f0e8e57",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
