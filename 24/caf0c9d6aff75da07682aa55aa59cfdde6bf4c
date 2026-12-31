@@ -1,0 +1,46 @@
+shared/contracts/src/api/schemas/tasks/SetTaskCompletion.schema.ts
+  h_e494102df73193 1-7
+apps/mobile/src/components/tasks/TaskCompletionCheckbox.tsx
+  h_e494102df73193 1-27
+shared/contracts/src/api/schemas/_index.ts
+  h_e494102df73193 10
+apps/api/src/tasks/tasks.module.ts
+  h_e494102df73193 3-6
+apps/api/src/tasks/application/entity-mutators/task.entity-mutator.ts
+  h_e494102df73193 11-12,70-75,77-86
+  h_e494102df73193 76
+apps/api/src/tasks/ports/task-repository.port.ts
+  h_e494102df73193 10-19,23-26,29-31
+apps/mobile/src/components/tasks/TaskList.tsx
+  h_e494102df73193 15,91
+shared/contracts/src/api/schemas/tasks/UpdateTask.schema.ts
+  h_e494102df73193 1,4-9,11
+apps/api/src/tasks/application/commands/get-task.command.ts
+  h_e494102df73193 1-16
+apps/api/src/tasks/application/commands/set-task-completion.command.ts
+  h_e494102df73193 1-26
+apps/api/src/tasks/infrastructure/persistence/db-task.repository.ts
+  h_e494102df73193 10,12,80-90,93-109
+  h_e494102df73193 91-92
+apps/mobile/src/sheets/UpdateTaskSheet.tsx
+  h_e494102df73193 3,78
+apps/mobile/src/logic/tasks/TaskManager.tsx
+  h_e494102df73193 86-119,148
+apps/api/src/tasks/application/handlers/task.command-handler.ts
+  h_e494102df73193 18-19,71,116-158,190-198
+  h_e494102df73193 159,199
+apps/api/src/tasks/presentation/task.controller.ts
+  h_e494102df73193 20-21,31,85-105
+  h_e494102df73193 106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "24caf0c9d6aff75da07682aa55aa59cfdde6bf4c",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
