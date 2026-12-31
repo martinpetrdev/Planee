@@ -1,0 +1,25 @@
+shared/mobile-ui/src/android/hooks/useForm.ts
+  h_e494102df73193 30-31
+  s_f85c4982dac64b::t_3725dad3a03c70 2,16,32-36,60,64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2a897d17bb0e3ead7c770546a59d2fca2c19db2b",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_f85c4982dac64b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a65cf1ca-8b2e-473e-bc36-2fb8c919e8cf",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
