@@ -6,7 +6,10 @@ import { UnitOfWorkPort } from '../../../shared/ports/unit-of-work.port.ts';
 import { ExistingTask } from '../../domain/models/existing.task.ts';
 import { NewTask } from '../../domain/models/new.task.ts';
 import { UpdatedTask } from '../../domain/models/updated.task.ts';
-import { TaskRepositoryPort } from '../../ports/task-repository.port.ts';
+import {
+  ITaskRepositoryDeletionSelectors,
+  TaskRepositoryPort,
+} from '../../ports/task-repository.port.ts';
 
 @Injectable()
 export class DbTaskRepository extends TaskRepositoryPort {
@@ -48,6 +51,15 @@ export class DbTaskRepository extends TaskRepositoryPort {
     });
 
     return this.prismaToDomainModel(updatedEntity);
+  }
+
+  async delete(selectors: ITaskRepositoryDeletionSelectors): Promise<void> {
+    await this.db.task.delete({
+      where: {
+        id: selectors.taskId,
+        userId: selectors.userId,
+      },
+    });
   }
 
   async findByIds(userId: string, ids: string[]): Promise<ExistingTask[]> {

@@ -28,4 +28,8 @@ export const syncMutations: Record<
 		entityType: SyncEntityType.Task,
 		commitType: CommitType.Update,
 	},
+	[SyncMutationType.TaskDelete]: {
+		entityType: SyncEntityType.Task,
+		commitType: CommitType.Delete,
+	},
 };

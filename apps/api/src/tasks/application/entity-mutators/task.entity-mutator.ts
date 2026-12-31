@@ -7,6 +7,7 @@ import {
   SyncEntityMutatorPort,
 } from '../../../shared/sync/ports/sync-entity-mutator.port.ts';
 import { CreateTaskCommand } from '../commands/create-task.command.ts';
+import { DeleteTaskCommand } from '../commands/delete-task.command.ts';
 import { UpdateTaskCommand } from '../commands/update-task.command.ts';
 import { TaskCommandHandler } from '../handlers/task.command-handler.ts';
 
@@ -26,15 +27,6 @@ export class TaskEntityMutator
 
   onModuleInit(): any {
     this.registry.register(this);
-  }
-
-  delete(
-    userId: string,
-    clientId: string,
-    entityId: string,
-    conflict: IConflict,
-  ): Promise<void> {
-    throw new Error('Method not implemented.');
   }
 
   async insert(
@@ -87,6 +79,22 @@ export class TaskEntityMutator
           createdAt: string;
           updatedAt: string;
         }),
+      }),
+    );
+  }
+
+  async delete(
+    userId: string,
+    clientId: string,
+    entityId: string,
+  ): Promise<void> {
+    // Conflict resolution not needed
+
+    await this.handler.handleDelete(
+      new DeleteTaskCommand({
+        id: entityId,
+        userId,
+        clientId,
       }),
     );
   }

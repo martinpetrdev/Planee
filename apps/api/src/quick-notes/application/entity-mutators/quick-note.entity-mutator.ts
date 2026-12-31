@@ -28,21 +28,6 @@ export class QuickNoteEntityMutator
   onModuleInit(): any {
     this.registry.register(this);
   }
-  async delete(
-    userId: string,
-    clientId: string,
-    entityId: string,
-  ): Promise<void> {
-    // Conflict resolution not needed
-
-    await this.handler.handleDelete(
-      new DeleteQuickNoteCommand({
-        id: entityId,
-        userId,
-        clientId,
-      }),
-    );
-  }
 
   async insert(
     userId: string,
@@ -85,6 +70,22 @@ export class QuickNoteEntityMutator
           id: string;
           text: string;
         }),
+      }),
+    );
+  }
+
+  async delete(
+    userId: string,
+    clientId: string,
+    entityId: string,
+  ): Promise<void> {
+    // Conflict resolution not needed
+
+    await this.handler.handleDelete(
+      new DeleteQuickNoteCommand({
+        id: entityId,
+        userId,
+        clientId,
       }),
     );
   }

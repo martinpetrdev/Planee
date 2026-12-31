@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Param,
   Post,
   Put,
@@ -21,8 +22,10 @@ import {
   UpdateTaskSchema,
 } from '@repo-shared/contracts';
 import { User } from '@repo-shared/server-auth';
+import { z } from 'zod';
 
 import { CreateTaskCommand } from '../application/commands/create-task.command.ts';
+import { DeleteTaskCommand } from '../application/commands/delete-task.command.ts';
 import { UpdateTaskCommand } from '../application/commands/update-task.command.ts';
 import { TaskCommandHandler } from '../application/handlers/task.command-handler.ts';
 
@@ -70,6 +73,21 @@ export class TaskController {
       new UpdateTaskCommand({
         ...dto,
         id,
+        userId,
+        clientId: null,
+      }),
+    );
+  }
+
+  @Delete('/:id')
+  @ApiOperation({ summary: 'Delete task' })
+  @ApiAuthErrorResponses()
+  @ApiOkResponse()
+  @SerializeOptions({ schema: z.void() })
+  public async delete(@User('id') userId: string, @Param('id') taskId: string) {
+    return await this.handler.handleDelete(
+      new DeleteTaskCommand({
+        id: taskId,
         userId,
         clientId: null,
       }),
