@@ -1,6 +1,6 @@
 export enum SyncEntityType {
 	QuickNote = "quickNote",
-	Task = "task"
+	Task = "task",
 }
 
 export enum SyncMutationType {
@@ -8,7 +8,9 @@ export enum SyncMutationType {
 	QuickNoteUpdate = "quickNote.update",
 	QuickNoteDelete = "quickNote.delete",
 
-	TaskCreate = "task.create"
+	TaskCreate = "task.create",
+	TaskUpdate = "task.update",
+	TaskDelete = "task.delete",
 }
 
 export enum PatchType {

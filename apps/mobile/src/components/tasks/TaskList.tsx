@@ -17,6 +17,7 @@ import {
   ITaskRepositoryItem,
   TaskRepository,
 } from '@/repositories/TaskRepository.ts';
+import { UpdateTaskSheet } from '@/sheets/UpdateTaskSheet.tsx';
 import { groupTasksByDay } from '@/utils/groupTasksByDay.ts';
 
 // @ai/assisted(Claude Opus 5.6): Flattened the day groups into header and task rows, so the grouped list still renders lazily.
@@ -77,26 +78,40 @@ function TaskItem(props: ITaskItemProps) {
   const colorTheme = useColorTheme();
 
   return (
-    <Card shape={props.shape} padding={12} paddingLeft={4} paddingRight={16}>
-      <FlexContainer direction={'row'} alignmentY={'center'} gap={4}>
-        <Checkbox checked={props.task.completedAt !== null} />
+    <UpdateTaskSheet
+      trigger={(openUpdateTaskSheet) => (
+        <Card
+          shape={props.shape}
+          padding={12}
+          paddingLeft={4}
+          paddingRight={16}
+          onClick={() => openUpdateTaskSheet()}
+        >
+          <FlexContainer direction={'row'} alignmentY={'center'} gap={4}>
+            <Checkbox checked={props.task.completedAt !== null} />
 
-        <FlexContainer direction={'column'} containerFill={'width'} gap={2}>
-          <Text typography={'bodyLarge'}>{props.task.title}</Text>
-          <FlexContainer direction={'row'} alignmentY={'center'} gap={8}>
-            <Text typography={'bodyMedium'} color={colorTheme.onSurfaceVariant}>
-              {`${getFormattedDueTime(props.task)} · ${getFormattedDuration(props.task)}`}
-            </Text>
-            {props.task.priority === TaskPriority.Low && (
-              <Badge label={'Low priority'} color={'secondary'} />
-            )}
-            {props.task.priority === TaskPriority.High && (
-              <Badge label={'High priority'} color={'red'} />
-            )}
+            <FlexContainer direction={'column'} containerFill={'width'} gap={2}>
+              <Text typography={'bodyLarge'}>{props.task.title}</Text>
+              <FlexContainer direction={'row'} alignmentY={'center'} gap={8}>
+                <Text
+                  typography={'bodyMedium'}
+                  color={colorTheme.onSurfaceVariant}
+                >
+                  {`${getFormattedDueTime(props.task)} · ${getFormattedDuration(props.task)}`}
+                </Text>
+                {props.task.priority === TaskPriority.Low && (
+                  <Badge label={'Low priority'} color={'secondary'} />
+                )}
+                {props.task.priority === TaskPriority.High && (
+                  <Badge label={'High priority'} color={'red'} />
+                )}
+              </FlexContainer>
+            </FlexContainer>
           </FlexContainer>
-        </FlexContainer>
-      </FlexContainer>
-    </Card>
+        </Card>
+      )}
+      task={props.task}
+    />
   );
 }
 

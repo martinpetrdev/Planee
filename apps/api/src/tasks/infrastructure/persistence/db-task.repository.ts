@@ -5,6 +5,7 @@ import { Prisma, Task, TaskPriority } from '@repo-shared/database';
 import { UnitOfWorkPort } from '../../../shared/ports/unit-of-work.port.ts';
 import { ExistingTask } from '../../domain/models/existing.task.ts';
 import { NewTask } from '../../domain/models/new.task.ts';
+import { UpdatedTask } from '../../domain/models/updated.task.ts';
 import { TaskRepositoryPort } from '../../ports/task-repository.port.ts';
 
 @Injectable()
@@ -30,6 +31,23 @@ export class DbTaskRepository extends TaskRepositoryPort {
     });
 
     return this.prismaToDomainModel(insertedEntity);
+  }
+
+  async update(updatedTask: UpdatedTask): Promise<ExistingTask> {
+    const updatedEntity = await this.db.task.update({
+      data: {
+        name: updatedTask.title,
+        dueDate: updatedTask.dueDate,
+        expectedDuration: updatedTask.expectedDurationSeconds,
+        priority: this.domainToPrismaTaskPriority(updatedTask.priority),
+      },
+      where: {
+        id: updatedTask.id,
+        userId: updatedTask.userId,
+      },
+    });
+
+    return this.prismaToDomainModel(updatedEntity);
   }
 
   async findByIds(userId: string, ids: string[]): Promise<ExistingTask[]> {

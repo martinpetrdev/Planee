@@ -69,6 +69,7 @@ export class QuickNoteEntityMutator
     entity: { id: string } & Record<string, any>,
     conflict: IConflict,
   ): Promise<void> {
+    // Deleted by another client, we don't need to update anything
     if (
       conflict.commits.some(
         (c) => c.mutationType === SyncMutationType.QuickNoteDelete,

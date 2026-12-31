@@ -1,4 +1,11 @@
-import { Body, Controller, Post, SerializeOptions } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Param,
+  Post,
+  Put,
+  SerializeOptions,
+} from '@nestjs/common';
 import {
   ApiAuthErrorResponses,
   ApiOkResponse,
@@ -10,10 +17,13 @@ import {
   type CreateTask,
   CreateTaskSchema,
   TaskResponseSchema,
+  type UpdateTask,
+  UpdateTaskSchema,
 } from '@repo-shared/contracts';
 import { User } from '@repo-shared/server-auth';
 
 import { CreateTaskCommand } from '../application/commands/create-task.command.ts';
+import { UpdateTaskCommand } from '../application/commands/update-task.command.ts';
 import { TaskCommandHandler } from '../application/handlers/task.command-handler.ts';
 
 @Controller({
@@ -38,6 +48,28 @@ export class TaskController {
     return await this.handler.handleCreate(
       new CreateTaskCommand({
         ...dto,
+        userId,
+        clientId: null,
+      }),
+    );
+  }
+
+  @Put('/:id')
+  @ApiOperation({ summary: 'Update task' })
+  @ApiAuthErrorResponses()
+  @ApiOkResponse({
+    standardSchema: TaskResponseSchema,
+  })
+  @SerializeOptions({ schema: TaskResponseSchema })
+  public async update(
+    @User('id') userId: string,
+    @Param('id') id: string,
+    @Body({ schema: UpdateTaskSchema }) dto: UpdateTask,
+  ) {
+    return await this.handler.handleUpdate(
+      new UpdateTaskCommand({
+        ...dto,
+        id,
         userId,
         clientId: null,
       }),

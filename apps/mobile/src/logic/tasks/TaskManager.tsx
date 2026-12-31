@@ -2,6 +2,8 @@ import {
   CreateTask,
   CreateTaskSchema,
   SyncMutationType,
+  UpdateTask,
+  UpdateTaskSchema,
 } from '@repo-shared/contracts';
 import { useCallback } from 'react';
 
@@ -41,7 +43,48 @@ export function useTaskManager() {
     [taskRepository, syncPendingMutationRepository],
   );
 
+  const updateTask = useCallback(
+    async (id: string, fields: UpdateTask) => {
+      const date = new Date();
+
+      const validated = UpdateTaskSchema.parse(fields);
+
+      const existing = await taskRepository.findOne({
+        where: {
+          id,
+        },
+      });
+      if (!existing) throw new Error('Task not found');
+
+      await taskRepository.transaction(async () => {
+        const task = {
+          id: id,
+          title: validated.title,
+          dueDate: validated.dueDate,
+          expectedDurationSeconds: validated.expectedDurationSeconds,
+          priority: validated.priority,
+          completedAt: existing.completedAt,
+          createdAt: existing.createdAt,
+          updatedAt: date.toISOString(),
+        };
+
+        await taskRepository.update(task);
+        await syncPendingMutationRepository.enqueue(
+          SyncMutationType.TaskUpdate,
+          task,
+        );
+      });
+    },
+    [
+      taskRepository.findOne,
+      taskRepository.update,
+      syncPendingMutationRepository,
+      taskRepository.transaction,
+    ],
+  );
+
   return {
     create: createTask,
+    update: updateTask,
   };
 }

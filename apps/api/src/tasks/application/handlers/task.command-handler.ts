@@ -10,9 +10,12 @@ import { UnitOfWorkPort } from '../../../shared/ports/unit-of-work.port.ts';
 import { RecordSyncCommitCommand } from '../../../shared/sync/application/commands/record-sync-commit.command.ts';
 import { SyncCommandHandler } from '../../../shared/sync/application/handlers/sync.command-handler.ts';
 import { NewTask } from '../../domain/models/new.task.ts';
+import { UpdatedTask } from '../../domain/models/updated.task.ts';
 import { TaskRepositoryPort } from '../../ports/task-repository.port.ts';
 import { CreateTaskCommand } from '../commands/create-task.command.ts';
+import { UpdateTaskCommand } from '../commands/update-task.command.ts';
 import { TaskCreatedEvent } from '../events/task-created.event.ts';
+import { TaskUpdatedEvent } from '../events/task-updated.event.ts';
 
 @Injectable()
 export class TaskCommandHandler {
@@ -58,5 +61,45 @@ export class TaskCommandHandler {
     );
 
     return insertedEntity;
+  }
+
+  public async handleUpdate(command: UpdateTaskCommand) {
+    // Conflict resolution: last write wins
+    // TODO: Update conflict resolution to ask the user which version is correct
+
+    const updatedEntity = await this.uow.execute(async () => {
+      const updatedEntity = await this.repository.update(
+        UpdatedTask.create({
+          id: command.id,
+          title: command.title,
+          dueDate: new Date(command.dueDate),
+          expectedDurationSeconds: command.expectedDurationSeconds,
+          priority: command.priority as TaskPriority,
+          userId: command.userId,
+        }),
+      );
+
+      await this.sync.record(
+        new RecordSyncCommitCommand({
+          userId: command.userId,
+          entityId: updatedEntity.id,
+          entityType: SyncEntityType.Task,
+          mutationType: SyncMutationType.TaskUpdate,
+          clientId: command.clientId,
+          args: updatedEntity.toObject(),
+        }),
+      );
+
+      return updatedEntity;
+    });
+
+    await this.events.publish(
+      new TaskUpdatedEvent({
+        id: updatedEntity.id,
+        userId: updatedEntity.userId,
+      }),
+    );
+
+    return updatedEntity;
   }
 }

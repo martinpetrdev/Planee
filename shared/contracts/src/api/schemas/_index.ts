@@ -8,4 +8,5 @@ export * from "./sync/Sync.schema.ts";
 export * from "./sync/SyncResponse.schema.ts";
 export * from "./tasks/CreateTask.schema.ts";
 export * from "./tasks/TaskResponse.schema.ts";
+export * from "./tasks/UpdateTask.schema.ts";
 export * from "./users/DetailedUserResponse.schema.ts";

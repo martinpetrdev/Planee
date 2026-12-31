@@ -3,6 +3,7 @@ import { SyncMutationType } from "../../../sync.ts";
 import { CreateQuickNoteSchema } from "../quick-notes/CreateQuickNote.schema.ts";
 import { UpdateQuickNoteSchema } from "../quick-notes/UpdateQuickNote.schema.ts";
 import { CreateTaskSchema } from "../tasks/CreateTask.schema.ts";
+import { UpdateTaskSchema } from "../tasks/UpdateTask.schema.ts";
 
 const mutation = <T extends SyncMutationType, A extends z.ZodType>(
 	type: T,
@@ -48,6 +49,12 @@ export const SyncSchema = z.object({
 				mutation(
 					SyncMutationType.TaskCreate,
 					CreateTaskSchema.extend({
+						id: z.ulid(),
+					}),
+				),
+				mutation(
+					SyncMutationType.TaskUpdate,
+					UpdateTaskSchema.extend({
 						id: z.ulid(),
 					}),
 				),

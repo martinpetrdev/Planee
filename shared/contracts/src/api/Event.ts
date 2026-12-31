@@ -4,6 +4,7 @@ export enum EventType {
 	QuickNoteDeleted = "quickNote/deleted",
 
 	TaskCreated = "task/created",
+	TaskUpdated = "task/updated",
 
 	SyncCommitCreated = "syncCommit/created",
 }
