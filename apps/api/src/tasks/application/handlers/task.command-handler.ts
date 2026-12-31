@@ -15,6 +15,8 @@ import { UpdatedTask } from '../../domain/models/updated.task.ts';
 import { TaskRepositoryPort } from '../../ports/task-repository.port.ts';
 import { CreateTaskCommand } from '../commands/create-task.command.ts';
 import { DeleteTaskCommand } from '../commands/delete-task.command.ts';
+import { GetTaskCommand } from '../commands/get-task.command.ts';
+import { SetTaskCompletionCommand } from '../commands/set-task-completion.command.ts';
 import { UpdateTaskCommand } from '../commands/update-task.command.ts';
 import { TaskCreatedEvent } from '../events/task-created.event.ts';
 import { TaskDeletedEvent } from '../events/task-deleted.event.ts';
@@ -66,6 +68,7 @@ export class TaskCommandHandler {
     return insertedEntity;
   }
 
+  // Task completion is set in setCompletion, this does not modify it.
   public async handleUpdate(command: UpdateTaskCommand) {
     // Conflict resolution: last write wins
     // TODO: Update conflict resolution to ask the user which version is correct
@@ -94,6 +97,50 @@ export class TaskCommandHandler {
           mutationType: SyncMutationType.TaskUpdate,
           clientId: command.clientId,
           args: updatedEntity.toObject(), // TODO: Switch to partial diffs
+        }),
+      );
+
+      return updatedEntity;
+    });
+
+    await this.events.publish(
+      new TaskUpdatedEvent({
+        id: updatedEntity.id,
+        userId: updatedEntity.userId,
+      }),
+    );
+
+    return updatedEntity;
+  }
+
+  // IMPORTANT: Add anti-tampering protection if this ever needs to guarantee "task overdue" duration
+  public async handleSetCompletion(command: SetTaskCompletionCommand) {
+    // Conflict resolution: last write wins
+    // TODO: Update conflict resolution to take the last unchanged value
+
+    const updatedEntity = await this.uow.execute(async () => {
+      const updatedEntity = await this.repository
+        .setCompletion(
+          {
+            taskId: command.id,
+            userId: command.userId,
+          },
+          command.completedAt,
+        )
+        .catch(() => {
+          throw new TaskNotFoundException(command.id);
+        });
+
+      await this.sync.record(
+        new RecordSyncCommitCommand({
+          userId: command.userId,
+          entityId: updatedEntity.id,
+          entityType: SyncEntityType.Task,
+          mutationType: SyncMutationType.TaskUpdate,
+          clientId: command.clientId,
+          args: {
+            completedAt: updatedEntity.completedAt,
+          },
         }),
       );
 
@@ -139,5 +186,15 @@ export class TaskCommandHandler {
         userId: command.userId,
       }),
     );
+  }
+
+  public async handleGet(command: GetTaskCommand) {
+    const entity = await this.repository.findOne({
+      taskId: command.id,
+      userId: command.userId,
+    });
+    if (!entity) throw new TaskNotFoundException(command.id);
+
+    return entity;
   }
 }

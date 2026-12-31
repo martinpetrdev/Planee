@@ -83,6 +83,40 @@ export function useTaskManager() {
     ],
   );
 
+  const setTaskCompletion = useCallback(
+    async (id: string, completed: boolean) => {
+      const date = new Date();
+
+      const existing = await taskRepository.findOne({
+        where: {
+          id,
+        },
+      });
+      if (!existing) throw new Error('Task not found');
+
+      await taskRepository.transaction(async () => {
+        const task = {
+          ...existing,
+          id: id,
+          completedAt: completed ? date.toISOString() : null,
+          updatedAt: date.toISOString(),
+        };
+
+        await taskRepository.update(task);
+        await syncPendingMutationRepository.enqueue(
+          SyncMutationType.TaskUpdate,
+          task,
+        );
+      });
+    },
+    [
+      taskRepository.findOne,
+      taskRepository.update,
+      syncPendingMutationRepository,
+      taskRepository.transaction,
+    ],
+  );
+
   const removeTask = useCallback(
     async (id: string) => {
       const existing = await taskRepository.findOne({
@@ -111,6 +145,7 @@ export function useTaskManager() {
   return {
     create: createTask,
     update: updateTask,
+    setCompletion: setTaskCompletion,
     remove: removeTask,
   };
 }

@@ -3,7 +3,6 @@ import { TaskPriority } from '@repo-shared/contracts';
 import {
   Badge,
   Card,
-  Checkbox,
   FlexContainer,
   getSegmentShape,
   LazyList,
@@ -13,6 +12,7 @@ import {
 import { DateTime, Duration } from 'luxon';
 import { type ComponentProps, useMemo } from 'react';
 
+import { TaskCompletionCheckbox } from '@/components/tasks/TaskCompletionCheckbox.tsx';
 import {
   ITaskRepositoryItem,
   TaskRepository,
@@ -88,7 +88,7 @@ function TaskItem(props: ITaskItemProps) {
           onClick={() => openUpdateTaskSheet()}
         >
           <FlexContainer direction={'row'} alignmentY={'center'} gap={4}>
-            <Checkbox checked={props.task.completedAt !== null} />
+            <TaskCompletionCheckbox task={props.task} />
 
             <FlexContainer direction={'column'} containerFill={'width'} gap={2}>
               <Text typography={'bodyLarge'}>{props.task.title}</Text>

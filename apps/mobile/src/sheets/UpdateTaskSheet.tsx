@@ -1,6 +1,6 @@
 import {
-  CreateTask,
   TaskPriority,
+  UpdateTask,
   UpdateTaskSchema,
 } from '@repo-shared/contracts';
 import {
@@ -75,7 +75,7 @@ export function UpdateTaskSheet(props: IUpdateTaskSheetProps) {
   }, [form, isUpdating]);
 
   const update = useCallback(
-    async (data: CreateTask) => {
+    async (data: UpdateTask) => {
       setIsUpdating(true);
 
       await taskManager.update(props.task.id, data);

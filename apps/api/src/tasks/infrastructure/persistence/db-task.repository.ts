@@ -7,7 +7,9 @@ import { ExistingTask } from '../../domain/models/existing.task.ts';
 import { NewTask } from '../../domain/models/new.task.ts';
 import { UpdatedTask } from '../../domain/models/updated.task.ts';
 import {
+  ITaskRepositoryCompletionSelectors,
   ITaskRepositoryDeletionSelectors,
+  ITaskRepositoryFindOneSelectors,
   TaskRepositoryPort,
 } from '../../ports/task-repository.port.ts';
 
@@ -73,6 +75,36 @@ export class DbTaskRepository extends TaskRepositoryPort {
     });
 
     return entities.map((entity) => this.prismaToDomainModel(entity));
+  }
+
+  async findOne(
+    selectors: ITaskRepositoryFindOneSelectors,
+  ): Promise<ExistingTask | null> {
+    const entity = await this.db.task.findFirst({
+      where: {
+        id: selectors.taskId,
+        userId: selectors.userId,
+      },
+    });
+
+    return entity ? this.prismaToDomainModel(entity) : null;
+  }
+
+  async setCompletion(
+    selectors: ITaskRepositoryCompletionSelectors,
+    completedAt: string | null,
+  ): Promise<ExistingTask> {
+    const updatedEntity = await this.db.task.update({
+      data: {
+        completedAt: completedAt,
+      },
+      where: {
+        id: selectors.taskId,
+        userId: selectors.userId,
+      },
+    });
+
+    return this.prismaToDomainModel(updatedEntity);
   }
 
   private domainToPrismaTaskPriority(domain: DomainTaskPriority): TaskPriority {

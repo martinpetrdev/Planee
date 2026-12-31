@@ -8,6 +8,8 @@ import {
 } from '../../../shared/sync/ports/sync-entity-mutator.port.ts';
 import { CreateTaskCommand } from '../commands/create-task.command.ts';
 import { DeleteTaskCommand } from '../commands/delete-task.command.ts';
+import { GetTaskCommand } from '../commands/get-task.command.ts';
+import { SetTaskCompletionCommand } from '../commands/set-task-completion.command.ts';
 import { UpdateTaskCommand } from '../commands/update-task.command.ts';
 import { TaskCommandHandler } from '../handlers/task.command-handler.ts';
 
@@ -65,6 +67,23 @@ export class TaskEntityMutator
     )
       return;
 
+    const current = await this.handler.handleGet(
+      new GetTaskCommand({
+        id: entity.id,
+        userId,
+      }),
+    );
+
+    if ('completedAt' in entity && entity.completedAt !== current.completedAt)
+      await this.handler.handleSetCompletion(
+        new SetTaskCompletionCommand({
+          id: entity.id,
+          userId,
+          clientId,
+          completedAt: entity.completedAt,
+        }),
+      );
+
     await this.handler.handleUpdate(
       new UpdateTaskCommand({
         userId,
@@ -75,7 +94,6 @@ export class TaskEntityMutator
           dueDate: string;
           expectedDurationSeconds: number;
           priority: string;
-          completedAt: string | null;
           createdAt: string;
           updatedAt: string;
         }),

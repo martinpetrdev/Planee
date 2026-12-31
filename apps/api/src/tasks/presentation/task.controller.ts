@@ -17,6 +17,8 @@ import {
   ApiVersion,
   type CreateTask,
   CreateTaskSchema,
+  type SetTaskCompletion,
+  SetTaskCompletionSchema,
   TaskResponseSchema,
   type UpdateTask,
   UpdateTaskSchema,
@@ -26,6 +28,7 @@ import { z } from 'zod';
 
 import { CreateTaskCommand } from '../application/commands/create-task.command.ts';
 import { DeleteTaskCommand } from '../application/commands/delete-task.command.ts';
+import { SetTaskCompletionCommand } from '../application/commands/set-task-completion.command.ts';
 import { UpdateTaskCommand } from '../application/commands/update-task.command.ts';
 import { TaskCommandHandler } from '../application/handlers/task.command-handler.ts';
 
@@ -71,6 +74,28 @@ export class TaskController {
   ) {
     return await this.handler.handleUpdate(
       new UpdateTaskCommand({
+        ...dto,
+        id,
+        userId,
+        clientId: null,
+      }),
+    );
+  }
+
+  @Post('/:id/completion')
+  @ApiOperation({ summary: 'Set task completion' })
+  @ApiAuthErrorResponses()
+  @ApiOkResponse({
+    standardSchema: TaskResponseSchema,
+  })
+  @SerializeOptions({ schema: TaskResponseSchema })
+  public async setCompletion(
+    @User('id') userId: string,
+    @Param('id') id: string,
+    @Body({ schema: SetTaskCompletionSchema }) dto: SetTaskCompletion,
+  ) {
+    return await this.handler.handleSetCompletion(
+      new SetTaskCompletionCommand({
         ...dto,
         id,
         userId,
