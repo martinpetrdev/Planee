@@ -1,261 +1,181 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
-import { ToastAndroid } from 'react-native';
-
 import {
-  AlertDialog,
+  TaskPriority,
+  UpdateTask,
+  UpdateTaskSchema,
+} from '@repo-shared/contracts';
+import {
   BottomSheet,
-  type BottomSheetRef,
   Button,
-  Column,
-  fromInstant,
-  type IAlertDialogRef,
-  Icon,
+  ButtonState,
+  DateTimeInput,
+  FlexContainer,
   Input,
-  Row,
   SegmentedButton,
   Spacer,
   Text,
-  toInstant,
-  useNativeState,
-  useSnackbar,
-} from '@repo/mobile-ui';
-import { AppEventType } from '@repo/shared';
+  useForm,
+} from '@repo-shared/mobile-ui';
+import { DateTime } from 'luxon';
+import { ReactNode, useCallback, useState } from 'react';
+import z from 'zod';
 
-import { API } from '@/api/api';
-import {
-  deleteTask,
-  type TaskPriority,
-  type TaskResponseDto,
-  type UpdateTaskDto,
-  updateTask,
-} from '@/api/modules/tasks';
-import { useEvent } from '@/services/EventHandler/hooks';
+import { DeleteTaskButton } from '@/components/tasks/DeleteTaskButton.tsx';
+import { useTaskManager } from '@/logic/tasks/TaskManager.tsx';
+import { ITaskRepositoryItem } from '@/repositories/TaskRepository.ts';
 
 interface IUpdateTaskSheetProps {
-  task: TaskResponseDto;
-  onClose: () => void;
+  trigger: (open: () => void) => ReactNode | ReactNode[];
+  task: ITaskRepositoryItem;
 }
 
+const UpdateTaskFormSchema = UpdateTaskSchema.pick({
+  title: true,
+  priority: true,
+})
+  .extend({
+    hours: z.string(),
+    minutes: z.string(),
+    date: z.iso.date('Pick a date'),
+    time: z.iso.time('Pick a time'),
+  })
+  .transform(({ hours, minutes, date, time, ...rest }) => ({
+    ...rest,
+    expectedDurationSeconds: Number(hours) * 3600 + Number(minutes) * 60,
+    dueDate: DateTime.fromISO(`${date}T${time}`).toUTC().toISO()!,
+  }))
+  .pipe(UpdateTaskSchema);
+
+// @ai/assisted(Claude Opus 5.6): Fixed the initial due time carrying a UTC offset, which shifted it across DST and failed validation.
 export function UpdateTaskSheet(props: IUpdateTaskSheetProps) {
-  const sheetRef = useRef<BottomSheetRef | null>(null);
-  const [initialDate, initialTime] = fromInstant(props.task.dueDate);
+  const [open, setOpen] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
 
-  const nameState = useNativeState(props.task.name);
-  const hoursState = useNativeState(
-    Math.floor(props.task.expectedDurationSeconds / 3600).toString(),
+  const taskManager = useTaskManager();
+  const form = useForm(UpdateTaskFormSchema, {
+    title: props.task.title,
+    date: DateTime.fromISO(props.task.dueDate).toISODate() ?? '',
+    time: DateTime.fromISO(props.task.dueDate).toFormat('HH:mm'),
+    hours: Math.floor(
+      Math.floor(props.task.expectedDurationSeconds / 60) / 60,
+    ).toString(),
+    minutes: Math.floor(
+      Math.floor(props.task.expectedDurationSeconds / 60) % 60,
+    ).toString(),
+    priority: props.task.priority as TaskPriority,
+  });
+
+  const close = useCallback(() => {
+    if (isUpdating) return;
+
+    setIsUpdating(false);
+    setIsSuccess(false);
+    setOpen(false);
+    form.reset();
+  }, [form, isUpdating]);
+
+  const update = useCallback(
+    async (data: UpdateTask) => {
+      setIsUpdating(true);
+
+      await taskManager.update(props.task.id, data);
+
+      setIsUpdating(false);
+      setIsSuccess(true);
+
+      setTimeout(() => close(), 500);
+    },
+    [close, taskManager, props],
   );
-  const minutesState = useNativeState(
-    Math.floor((props.task.expectedDurationSeconds % 3600) / 60).toString(),
-  );
-  const [dueDate, setDueDate] = useState(initialDate);
-  const [dueTime, setDueTime] = useState(initialTime);
-  const [priority, setPriority] = useState<TaskPriority>(props.task.priority);
-
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-
-  const deleteConfirmationDialogRef = useRef<IAlertDialogRef>(null);
-
-  // Mounted only while a task is selected - opens itself.
-  useEffect(() => {
-    sheetRef.current?.open();
-  }, []);
-
-  const snackbar = useSnackbar();
-  const queryClient = useQueryClient();
-
-  const { isPending, mutate } = useMutation({
-    mutationKey: ['tasks', props.task.id, 'update'],
-    mutationFn: async (dto: UpdateTaskDto) => updateTask(props.task.id, dto),
-    onError: (e) => {
-      const error = API.parseError(e);
-
-      if (
-        error &&
-        'fields' in error &&
-        Object.keys(error.fields ?? {}).length > 0
-      )
-        setFieldErrors(error.fields!);
-      else
-        ToastAndroid.show(
-          error?.message ?? 'Unknown error',
-          ToastAndroid.SHORT,
-        );
-    },
-
-    onSuccess: (response) => {
-      close();
-      snackbar.show({
-        message: 'Task updated!',
-        duration: 'short',
-        withDismissAction: true,
-      });
-    },
-  });
-
-  const { mutate: delTask } = useMutation({
-    mutationKey: ['tasks', props.task.id, 'delete'],
-    mutationFn: async () => deleteTask(props.task.id),
-    onError: (e) => {
-      const error = API.parseError(e);
-
-      ToastAndroid.show(error?.message ?? 'Unknown error', ToastAndroid.SHORT);
-    },
-    onSuccess: () => {
-      close();
-      snackbar.show({
-        message: 'Task deleted!',
-        duration: 'short',
-        withDismissAction: true,
-      });
-    },
-  });
-
-  const close = async () => {
-    await sheetRef.current?.close();
-    props.onClose();
-  };
-
-  const submit = () => {
-    mutate({
-      name: nameState.value,
-      expectedDurationSeconds:
-        (parseInt(hoursState.value, 10) || 0) * 3600 +
-        (parseInt(minutesState.value, 10) || 0) * 60,
-      dueDate: toInstant(dueDate, dueTime || '00:00'),
-      priority: priority,
-    });
-  };
-
-  useEvent(AppEventType.TaskDeleted, (data) => {
-    if (data.id !== props.task.id) return;
-
-    // Close the bottom sheet when the task was deleted from another client.
-    void close();
-    ToastAndroid.show('This task was deleted!', ToastAndroid.SHORT);
-  });
 
   return (
     <>
-      <BottomSheet
-        sheetRef={sheetRef}
-        dismissBlocked={isPending}
-        onClose={props.onClose}
-      >
-        <Column padding={24} gap={24}>
-          <Text typography="headlineSmall">{props.task.name}</Text>
-          <Column gap={16}>
-            <Input
-              state={nameState}
-              label="What needs to be done?"
-              disabled={isPending}
-              error={fieldErrors.name}
-            />
-            <Column gap={8}>
-              <Text typography="labelLarge">Duration</Text>
-              <Row gap={12}>
-                <Input
-                  state={hoursState}
-                  type="number"
-                  label="Hours"
-                  disabled={isPending}
-                  weight={1}
-                />
-                <Input
-                  state={minutesState}
-                  type="number"
-                  label="Minutes"
-                  disabled={isPending}
-                  weight={1}
-                  error={
-                    fieldErrors.expectedDurationSeconds ??
-                    fieldErrors.expectedDuration
-                  }
-                />
-              </Row>
-            </Column>
-            <Column gap={8}>
-              <Text typography="labelLarge">Due</Text>
-              <Row gap={12}>
-                <Input
-                  value={dueDate}
-                  onChange={setDueDate}
-                  weight={2}
-                  type="date"
-                  label="Date"
-                  disabled={isPending}
-                  error={fieldErrors.dueDate ?? fieldErrors.dueTime}
-                />
-                <Input
-                  value={dueTime}
-                  onChange={setDueTime}
-                  weight={1}
-                  type="time"
-                  label="Time"
-                  disabled={isPending}
-                />
-              </Row>
-            </Column>
+      {props.trigger(() => setOpen(true))}
+      <BottomSheet isOpen={open} onClose={() => close()}>
+        <FlexContainer
+          direction={'column'}
+          padding={24}
+          paddingTop={0}
+          paddingBottom={8}
+          gap={16}
+        >
+          <Text secondaryFont typography="titleLarge">
+            {props.task.title}
+          </Text>
+          <Input
+            label={'What needs to be done?'}
+            state={form.states.title}
+            error={form.errors.title?.join(', ')}
+          />
+          <FlexContainer direction={'column'} gap={4}>
+            <Text>Due</Text>
+            <FlexContainer direction={'row'} gap={16}>
+              <DateTimeInput
+                type={'date'}
+                label={'Date'}
+                state={form.states.date}
+                weight={2}
+                error={form.errors.date?.join(', ')}
+              />
+              <DateTimeInput
+                type={'time'}
+                label={'Time'}
+                state={form.states.time}
+                weight={2}
+                error={form.errors.time?.join(', ')}
+              />
+            </FlexContainer>
+          </FlexContainer>
+          <FlexContainer direction={'column'} gap={4}>
+            <Text>Expected duration</Text>
+            <FlexContainer direction={'row'} gap={16}>
+              <Input
+                label={'Hours'}
+                format={'number'}
+                weight={2}
+                state={form.states.hours}
+                error={form.errors.hours?.join(', ')}
+              />
+              <Input
+                label={'Minutes'}
+                format={'number'}
+                weight={2}
+                state={form.states.minutes}
+                error={form.errors.minutes?.join(', ')}
+              />
+            </FlexContainer>
+          </FlexContainer>
+          <FlexContainer direction={'column'} gap={4}>
+            <Text>Priority</Text>
             <SegmentedButton
-              value={priority}
-              onChange={setPriority}
-              items={[
-                {
-                  label: 'Low',
-                  value: 'low',
-                },
-                {
-                  label: 'Medium',
-                  value: 'medium',
-                },
-                {
-                  label: 'High',
-                  value: 'high',
-                },
-              ]}
-              label="Priority"
-              disabled={isPending}
+              items={Object.entries(TaskPriority).map(([k, v]) => ({
+                label: k,
+                value: v,
+              }))}
+              state={form.states.priority}
             />
-          </Column>
-          <Row gap={12}>
-            <Button
-              variant="icon"
-              colorVariant="danger"
-              onClick={() => deleteConfirmationDialogRef.current?.show()}
-            >
-              <Icon name="delete" />
-            </Button>
+          </FlexContainer>
+          <FlexContainer direction={'row'} gap={8}>
+            <DeleteTaskButton task={props.task} />
             <Spacer />
+            <Button variant={'text'} onPress={() => setOpen(false)}>
+              <Text>Cancel</Text>
+            </Button>
             <Button
-              variant="outlined"
-              onClick={() => close()}
-              disabled={isPending}
+              onPress={() => form.submit((data) => update(data))}
+              state={
+                isUpdating
+                  ? ButtonState.Loading
+                  : isSuccess
+                    ? ButtonState.Success
+                    : ButtonState.Normal
+              }
             >
-              Cancel
+              <Text>Save</Text>
             </Button>
-            <Button onClick={() => submit()} loading={isPending}>
-              Save
-            </Button>
-          </Row>
-        </Column>
+          </FlexContainer>
+        </FlexContainer>
       </BottomSheet>
-
-      <AlertDialog
-        title="Are you sure?"
-        confirmText="Delete"
-        dismissText="Cancel"
-        confirmColorVariant="danger"
-        onDismiss={() => {}}
-        onConfirm={() => {
-          delTask();
-        }}
-        dialogRef={deleteConfirmationDialogRef}
-      >
-        <Text default>
-          Are you sure that you want to detele the task '{props.task.name}'?
-          This action cannot be undone.
-        </Text>
-      </AlertDialog>
     </>
   );
 }

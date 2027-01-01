@@ -1,48 +1,33 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
+import { AuthProvider } from '@repo-shared/mobile-auth';
+import { Providers } from '@repo-shared/mobile-utils';
+import { Slot } from 'expo-router';
 
-import { SnackbarProvider } from '@repo/mobile-ui';
+import {
+  AUTHENTICATION_OIDC_CLIENT_ID,
+  AUTHENTICATION_OIDC_ISSUER,
+  AUTHENTICATION_OIDC_SCOPES,
+  MOBILE_SCHEME,
+} from '@/configuration.ts';
+import { QueryClientProvider } from '@/providers/QueryClientProvider.tsx';
+import { RepositoriesProvider } from '@/providers/RepositoriesProvider.tsx';
 
-import { AuthProvider, useAuth } from '@/auth/context';
-import { LoadingScreenProvider } from '@/components/LoadingScreen';
-import { FlagsProvider } from '@/services/flags/context';
-import { InAppUpdatesProvider } from '@/services/InAppUpdatesProvider';
-import { TPNothingGlyphProvider } from '@/services/third-party/nothing/glyph.tsx';
-
-const queryClient = new QueryClient();
-
-function RootNavigator() {
-  const auth = useAuth();
-
-  return (
-    <Stack screenOptions={{ headerShown: false, animation: 'none' }}>
-      <Stack.Protected guard={auth.isAuthenticated}>
-        <Stack.Screen name="protected" />
-      </Stack.Protected>
-
-      <Stack.Protected guard={!auth.isAuthenticated}>
-        <Stack.Screen name="onboarding" />
-      </Stack.Protected>
-    </Stack>
-  );
-}
-
+// @ai/assisted(Claude Opus 5.5): Replaced the root Stack with a Slot so the nested ExperimentalStack gets Android predictive back; auth guards moved into the auth and protected routes.
 export default function Layout() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <SnackbarProvider>
-        <LoadingScreenProvider>
-          <InAppUpdatesProvider>
-            <AuthProvider>
-              <FlagsProvider>
-                <TPNothingGlyphProvider>
-                  <RootNavigator />
-                </TPNothingGlyphProvider>
-              </FlagsProvider>
-            </AuthProvider>
-          </InAppUpdatesProvider>
-        </LoadingScreenProvider>
-      </SnackbarProvider>
-    </QueryClientProvider>
+    <Providers providers={[QueryClientProvider]}>
+      <AuthProvider
+        clientId={AUTHENTICATION_OIDC_CLIENT_ID}
+        issuer={AUTHENTICATION_OIDC_ISSUER}
+        scopes={AUTHENTICATION_OIDC_SCOPES}
+        appScheme={MOBILE_SCHEME}
+        onError={() => {
+          throw new Error('Failed to authenticate');
+        }}
+      >
+        <Providers providers={[RepositoriesProvider]}>
+          <Slot />
+        </Providers>
+      </AuthProvider>
+    </Providers>
   );
 }

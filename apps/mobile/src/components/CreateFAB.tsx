@@ -1,45 +1,81 @@
-import { useRef } from 'react';
+import {
+  DropdownMenu,
+  FloatingActionButton,
+  IconWrapper,
+  useColorTheme,
+} from '@repo-shared/mobile-ui';
+import {
+  IconCalendarEvent,
+  IconCheck,
+  IconNote,
+  IconPlus,
+} from '@tabler/icons-react-native';
 
-import { type BottomSheetRef, DropdownMenu, FAB } from '@repo/mobile-ui';
-
-import { CreateQuickNoteSheet } from '@/sheets/CreateQuickNoteSheet';
-import { CreateTaskSheet } from '@/sheets/CreateTaskSheet';
+import { NewQuickNoteSheet } from '@/sheets/NewQuickNoteSheet.tsx';
+import { NewTaskSheet } from '@/sheets/NewTaskSheet.tsx';
 
 export function CreateFAB() {
-  const createTaskSheetRef = useRef<BottomSheetRef>(null);
-  const createQuickNoteSheetRef = useRef<BottomSheetRef>(null);
+  const colorTheme = useColorTheme();
 
   return (
-    <>
-      <DropdownMenu
-        items={[
-          {
-            label: 'Quick note',
-            icon: 'note_stack_add',
-            onClick: () => createQuickNoteSheetRef.current?.open(),
-          },
-          {
-            label: 'Task',
-            icon: 'add_task',
-            onClick: () => createTaskSheetRef.current?.open(),
-          },
-          /*{
-            label: "Reminder",
-            icon: "notification_add",
-            onClick: () => {},
-          },*/
-        ]}
-        trigger={(expanded, setExpanded) => (
-          <FAB
-            icon="add"
-            styles={{ icon: { rotation: expanded ? 45 : 0 } }}
-            onClick={() => setExpanded(true)}
-          />
-        )}
-      />
-
-      <CreateTaskSheet sheetRef={createTaskSheetRef} />
-      <CreateQuickNoteSheet sheetRef={createQuickNoteSheetRef} />
-    </>
+    <NewQuickNoteSheet
+      trigger={(openNewQuickNoteSheet) => (
+        <NewTaskSheet
+          trigger={(openNewTaskSheet) => (
+            <DropdownMenu
+              align={'bottomEnd'}
+              offsetX={-16}
+              items={[
+                {
+                  label: 'Quick note',
+                  icon: (
+                    <IconWrapper
+                      icon={IconNote}
+                      color={colorTheme.primary}
+                      size={24}
+                    />
+                  ),
+                  onPress: () => openNewQuickNoteSheet(),
+                },
+                {
+                  label: 'Task',
+                  icon: (
+                    <IconWrapper
+                      icon={IconCheck}
+                      color={colorTheme.primary}
+                      size={24}
+                    />
+                  ),
+                  onPress: () => openNewTaskSheet(),
+                },
+                {
+                  label: 'Event',
+                  icon: (
+                    <IconWrapper
+                      icon={IconCalendarEvent}
+                      color={colorTheme.primary}
+                      size={24}
+                    />
+                  ),
+                  onPress: () => {},
+                },
+              ]}
+              trigger={(expand) => (
+                <FloatingActionButton
+                  onPress={expand}
+                  icon={
+                    <IconWrapper
+                      icon={IconPlus}
+                      color={colorTheme.primary}
+                      size={24}
+                    />
+                  }
+                />
+              )}
+            />
+          )}
+        />
+      )}
+    />
   );
 }

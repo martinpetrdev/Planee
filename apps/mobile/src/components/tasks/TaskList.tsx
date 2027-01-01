@@ -1,253 +1,159 @@
-import { useMaterialColors } from '@expo/ui/jetpack-compose';
-import { type ReactNode, useState } from 'react';
-
-import { Repository, useRepository } from '@repo/datasync-engine';
+import { useReactiveRepository } from '@repo-shared/client-repos';
+import { TaskPriority } from '@repo-shared/contracts';
 import {
-  formatISODate,
-  Icon,
-  LoadingSpinner,
-  PullToRefresh,
-  Row,
-  ScrollPositionDetector,
-  Spacer,
+  Badge,
+  Card,
+  FlexContainer,
+  getSegmentShape,
+  LazyList,
   Text,
-  toISODate,
-} from '@repo/mobile-ui';
+  useColorTheme,
+} from '@repo-shared/mobile-ui';
+import { DateTime, Duration } from 'luxon';
+import { type ComponentProps, useMemo } from 'react';
 
-import type { TaskResponseDto } from '@/api/modules/tasks';
-import { NoTasksToday } from '@/components/tasks/NoTasks';
-import { useOverdueTaskRepository } from '@/repositories/overdue.task.repository';
-import { usePlannedTaskRepository } from '@/repositories/planned.task.repository';
-import { UpdateTaskSheet } from '@/sheets/UpdateTaskSheet';
-import { groupTasksByDay } from '@/utils/tasks/list';
-import { Task } from './Task';
+import { TaskCompletionCheckbox } from '@/components/tasks/TaskCompletionCheckbox.tsx';
+import {
+  ITaskRepositoryItem,
+  TaskRepository,
+} from '@/repositories/TaskRepository.ts';
+import { UpdateTaskSheet } from '@/sheets/UpdateTaskSheet.tsx';
+import { groupTasksByDay } from '@/utils/groupTasksByDay.ts';
 
-interface ISectionHeaderProps {
-  title: string;
-  action?: { label: string; onClick: () => void };
+interface ITaskListProps {
+  typeFilter: 'completed' | 'upcoming';
+  sorting: 'asc' | 'desc';
 }
 
-function SectionHeader(props: ISectionHeaderProps) {
-  const materialColors = useMaterialColors();
+// @ai/assisted(Claude Opus 5.6): Flattened the day groups into header and task rows, so the grouped list still renders lazily.
+export function TaskList(props: ITaskListProps) {
+  const repository = useReactiveRepository(TaskRepository);
+  const rows = useMemo(
+    () =>
+      getRows(
+        repository.data
+          .filter(filterTasks(props.typeFilter))
+          .sort(sortTasks(props.sorting)),
+      ),
+    [repository.data, props.typeFilter, props.sorting],
+  );
 
-  if (!props.action) {
-    return (
-      <Text typography="titleSmall" padding={[0, 16, 0, 8]}>
-        {props.title}
-      </Text>
-    );
-  }
+  // TODO: Add skeleton/spinner
+  if (repository.isInitialLoading) return <Text>Loading...</Text>;
 
   return (
-    <Row verticalAlignment="center">
-      <Text typography="titleSmall" padding={[0, 16, 0, 8]}>
-        {props.title}
-      </Text>
-      <Spacer />
-      <Row
-        verticalAlignment="center"
-        paddingLeft={8}
-        paddingTop={8}
-        paddingBottom={4}
-        fit
-        onClick={() => props.action?.onClick()}
-      >
-        <Text typography="labelLarge" color={materialColors.primary}>
-          {props.action.label}
-        </Text>
-        <Icon name="chevron_right" size={18} color={materialColors.primary} />
-      </Row>
-    </Row>
+    <LazyList
+      data={rows}
+      keyExtractor={getRowKey}
+      renderItem={renderRow}
+      gap={2}
+      cornerRadius={16}
+      fadeBottom
+    />
   );
 }
 
-// 88 is there to land above FAB, so it is not covered by it.
-const listContentPadding = { start: 16, end: 16, bottom: 88 };
-
-interface INextPageLoaderProps {
-  hasNextPage: boolean;
-  loadedCount: number;
-  fetchNextPage: () => void;
+function filterTasks(type: 'completed' | 'upcoming') {
+  return (task: ITaskRepositoryItem) => {
+    if (type === 'completed') return task.completedAt !== null;
+    if (type === 'upcoming') return task.completedAt === null; // TODO: Filter out overdue
+  };
 }
 
-function NextPageLoader(props: INextPageLoaderProps) {
-  if (!props.hasNextPage) return null;
-
-  return (
-    <>
-      {/* Remount after each page, so it fires again when it stays visible
-          Fixed by Claude Code (Claude Opus 5.5) */}
-      <ScrollPositionDetector
-        key={props.loadedCount}
-        onAppear={props.fetchNextPage}
-      />
-      <Row horizontalAlignment="center" padding={12}>
-        <LoadingSpinner />
-      </Row>
-    </>
-  );
+// @ai/assisted(Claude Opus 5.6): Made the comparator return 0 for equal due dates, so tied tasks keep a stable order.
+function sortTasks(dateSorting: 'asc' | 'desc') {
+  return (a: ITaskRepositoryItem, b: ITaskRepositoryItem) =>
+    (Date.parse(a.dueDate) - Date.parse(b.dueDate)) *
+    (dateSorting === 'asc' ? 1 : -1);
 }
 
-function renderTaskGroups(
-  tasks: TaskResponseDto[],
-  onClick: (task: TaskResponseDto) => void,
-) {
-  const today = toISODate(new Date());
+type TaskListRow = { title: string } | ITaskItemProps;
 
-  return groupTasksByDay(tasks).flatMap(([day, dayTasks]) => [
-    <SectionHeader
-      title={day === today ? 'Today' : formatISODate(day)}
-      key={day}
-    />,
-    ...dayTasks.map((task, index) => (
-      <Task
-        task={task}
-        onClick={() => onClick(task)}
-        isFirst={index === 0}
-        isLast={index === dayTasks.length - 1}
-        key={task.id}
-      />
-    )),
+// @ai/created(Claude Opus 5.6): Turns each day group into a header row followed by its tasks, with corners rounded per group.
+function getRows(tasks: ITaskRepositoryItem[]): TaskListRow[] {
+  return groupTasksByDay(tasks).flatMap((group) => [
+    { title: group.title },
+    ...group.tasks.map((task, index) => ({
+      task,
+      shape: getSegmentShape(index, group.tasks.length),
+    })),
   ]);
 }
 
-interface ITaskListProps {
-  header?: ReactNode;
-  onRefetch?: () => void;
-  onSeeOverdueClick?: () => void;
+function getRowKey(row: TaskListRow) {
+  return 'task' in row ? row.task.id : row.title;
 }
 
-export function TaskList(props: ITaskListProps) {
-  const [selected, setSelected] = useState<TaskResponseDto | null>(null);
-  const [refreshedManually, setRefreshedManually] = useState(false);
-
-  const {
-    data: items,
-    isFetching,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-  } = usePlannedTaskRepository();
-
-  const {
-    isFetching: isFetchingOverdue,
-    data: overdueItems,
-    total: overdueTotal,
-    refetch: refetchOverdue,
-  } = useOverdueTaskRepository();
-  const overdue = overdueItems?.slice(0, 2) ?? []; // Most actionable
-
-  const hasToday =
-    !!items?.length &&
-    toISODate(new Date(items[0].dueDate)) === toISODate(new Date());
+// @ai/created(Claude Opus 5.6): Renders a day header or a task depending on the row.
+function renderRow(row: TaskListRow) {
+  if ('task' in row) return <TaskItem {...row} />;
 
   return (
-    <>
-      <PullToRefresh
-        isRefreshing={refreshedManually && (isFetching || isFetchingOverdue)}
-        onRefresh={() => {
-          setRefreshedManually(true);
-
-          Promise.all([
-            refetch(),
-            refetchOverdue(),
-            props.onRefetch?.(),
-          ]).finally(() => setRefreshedManually(false));
-        }}
-        gap={2}
-        contentPadding={listContentPadding}
-      >
-        {props.header}
-        {overdue.length > 0 && (
-          <>
-            <SectionHeader
-              title="Overdue"
-              action={
-                overdueTotal > 2
-                  ? {
-                      label: `See all ${overdueTotal}`,
-                      onClick: () => props.onSeeOverdueClick?.(),
-                    }
-                  : undefined
-              }
-            />
-            {overdue.map((task, index) => (
-              <Task
-                task={task}
-                onClick={() => setSelected(task)}
-                isFirst={index === 0}
-                isLast={index === overdue.length - 1}
-                key={task.id}
-                showDate
-              />
-            ))}
-          </>
-        )}
-
-        {items && !hasToday && (
-          <>
-            <SectionHeader title={'Today'} />
-            <NoTasksToday />
-          </>
-        )}
-        {items && renderTaskGroups(items, setSelected)}
-        <NextPageLoader
-          hasNextPage={hasNextPage}
-          loadedCount={items?.length ?? 0}
-          fetchNextPage={fetchNextPage}
-        />
-      </PullToRefresh>
-
-      {selected && (
-        <UpdateTaskSheet task={selected} onClose={() => setSelected(null)} />
-      )}
-    </>
+    <Text typography={'titleSmall'} paddingTop={16} paddingBottom={8}>
+      {row.title}
+    </Text>
   );
 }
 
-interface IBasicTaskListProps {
-  scope: 'completed' | 'overdue';
-  noContentIndicator?: ReactNode;
-  repository: Repository<TaskResponseDto>;
+interface ITaskItemProps {
+  task: ITaskRepositoryItem;
+  shape: ComponentProps<typeof Card>['shape'];
 }
 
-export function BasicTaskList(props: IBasicTaskListProps) {
-  const [selected, setSelected] = useState<TaskResponseDto | null>(null);
-  const [refreshedManually, setRefreshedManually] = useState(false);
-
-  const {
-    isFetching,
-    hasNextPage,
-    data: items,
-    refetch,
-    fetchNextPage,
-  } = useRepository(props.repository);
+// @ai/assisted(Claude Opus 5.5, Claude Opus 5.6): Forwarded the segment shape from the list and ported the author's previous task card (checkbox, due date, duration, priority badge) to the mobile-ui wrappers.
+function TaskItem(props: ITaskItemProps) {
+  const colorTheme = useColorTheme();
 
   return (
-    <>
-      <PullToRefresh
-        isRefreshing={refreshedManually && isFetching}
-        onRefresh={() => {
-          setRefreshedManually(true);
-          refetch().finally(() => setRefreshedManually(false));
-        }}
-        gap={2}
-        contentPadding={listContentPadding}
-      >
-        {items &&
-          (items.length > 0
-            ? renderTaskGroups(items, setSelected)
-            : props.noContentIndicator)}
-        <NextPageLoader
-          hasNextPage={hasNextPage}
-          loadedCount={items?.length ?? 0}
-          fetchNextPage={fetchNextPage}
-        />
-      </PullToRefresh>
+    <UpdateTaskSheet
+      trigger={(openUpdateTaskSheet) => (
+        <Card
+          shape={props.shape}
+          padding={12}
+          paddingLeft={4}
+          paddingRight={16}
+          onClick={() => openUpdateTaskSheet()}
+        >
+          <FlexContainer direction={'row'} alignmentY={'center'} gap={4}>
+            <TaskCompletionCheckbox task={props.task} />
 
-      {selected && (
-        <UpdateTaskSheet task={selected} onClose={() => setSelected(null)} />
+            <FlexContainer direction={'column'} containerFill={'width'} gap={2}>
+              <Text typography={'bodyLarge'}>{props.task.title}</Text>
+              <FlexContainer direction={'row'} alignmentY={'center'} gap={8}>
+                <Text
+                  typography={'bodyMedium'}
+                  color={colorTheme.onSurfaceVariant}
+                >
+                  {`${getFormattedDueTime(props.task)} · ${getFormattedDuration(props.task)}`}
+                </Text>
+                {props.task.priority === TaskPriority.Low && (
+                  <Badge label={'Low priority'} color={'secondary'} />
+                )}
+                {props.task.priority === TaskPriority.High && (
+                  <Badge label={'High priority'} color={'red'} />
+                )}
+              </FlexContainer>
+            </FlexContainer>
+          </FlexContainer>
+        </Card>
       )}
-    </>
+      task={props.task}
+    />
+  );
+}
+
+// @ai/created(Claude Opus 5.6): Formats the due date as a time, the day is in the group header.
+function getFormattedDueTime(task: ITaskRepositoryItem) {
+  return DateTime.fromISO(task.dueDate).toFormat('HH:mm');
+}
+
+// @ai/assisted(Claude Opus 5.6): Moved the author's duration label from the previous task card into a helper.
+function getFormattedDuration(task: ITaskRepositoryItem) {
+  const duration = Duration.fromObject({
+    seconds: task.expectedDurationSeconds,
+  });
+
+  return duration.toFormat(
+    duration.as('hours') >= 1 ? "h'h' m'min'" : "m'min'",
   );
 }

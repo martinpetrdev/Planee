@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AdbToolboxProjectState">
+    <option name="apps">
+      <AppsSelectionState>
+        <option name="selectedDeviceSerial" value="001421538002221" />
+        <option name="selectedPackageName" value="cz.bakalari.mobile" />
+      </AppsSelectionState>
+    </option>
+    <option name="deviceSelection">
+      <DeviceSelectionState>
+        <option name="selectedDeviceSerial" value="001421538002221" />
+      </DeviceSelectionState>
+    </option>
+    <option name="mirroringOptions">
+      <MirroringOptionsPersistenceState>
+        <option name="stayAwake" value="true" />
+        <option name="turnScreenOff" value="true" />
+        <option name="videoBitRateMbps" value="32" />
+      </MirroringOptionsPersistenceState>
+    </option>
+    <option name="navigation">
+      <NavigationPersistenceState>
+        <option name="lastView" value="device" />
+      </NavigationPersistenceState>
+    </option>
+    <option name="settings">
+      <SettingsPersistenceState>
+        <option name="scrcpyPathOverride" value="$USER_HOME$/Tools/scrcpy/scrcpy" />
+      </SettingsPersistenceState>
+    </option>
+  </component>
+</project>

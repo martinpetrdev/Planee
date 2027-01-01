@@ -1,26 +1,30 @@
 import { Module } from '@nestjs/common';
 
-import { QuickNotesModule } from '../quick-notes/quick-notes.module.js';
-import { TaskManagementPort } from './application/ports/task-management.port.js';
-import { TasksService } from './application/tasks.service.js';
-import { TaskRepositoryPort } from './domain/ports/task-repository.port.js';
-import { PrismaTaskRepository } from './infrastructure/persistence/prisma-task.repository.js';
-import { TasksController } from './presentation/tasks.controller.js';
-import { TasksMcp } from './presentation/tasks.mcp.ts';
+import { SyncEntitySourcePort } from '../shared/sync/ports/sync.entity-source.port.ts';
+import { SyncEntityMutatorPort } from '../shared/sync/ports/sync-entity-mutator.port.ts';
+import { TaskEntityMutator } from './application/entity-mutators/task.entity-mutator.ts';
+import { TaskEntitySource } from './application/entity-sources/task.entity-source.ts';
+import { TaskCommandHandler } from './application/handlers/task.command-handler.ts';
+import { DbTaskRepository } from './infrastructure/persistence/db-task.repository.ts';
+import { TaskRepositoryPort } from './ports/task-repository.port.ts';
+import { TaskController } from './presentation/task.controller.ts';
 
 @Module({
-  imports: [QuickNotesModule],
   providers: [
+    TaskCommandHandler,
     {
       provide: TaskRepositoryPort,
-      useClass: PrismaTaskRepository,
+      useClass: DbTaskRepository,
     },
     {
-      provide: TaskManagementPort,
-      useClass: TasksService,
+      provide: SyncEntitySourcePort,
+      useClass: TaskEntitySource,
     },
-    TasksMcp,
+    {
+      provide: SyncEntityMutatorPort,
+      useClass: TaskEntityMutator,
+    },
   ],
-  controllers: [TasksController],
+  controllers: [TaskController],
 })
 export class TasksModule {}
