@@ -2,7 +2,6 @@ import { Box } from "@expo/ui/jetpack-compose";
 import {
 	clickable,
 	clip,
-	padding,
 	Shapes,
 	size,
 } from "@expo/ui/jetpack-compose/modifiers";
@@ -36,7 +35,6 @@ function ActionButton(props: IActionButtonProps) {
 	return (
 		<Box
 			modifiers={[
-				padding(0, 0, 8, 0),
 				size(48, 48),
 				clip(Shapes.RoundedCorner(50)),
 				clickable(() => props.onClick()),

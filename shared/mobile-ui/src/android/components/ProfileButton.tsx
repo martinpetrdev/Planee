@@ -3,6 +3,7 @@ import {
 	background,
 	clickable,
 	clip,
+	padding,
 	Shapes,
 	size,
 } from "@expo/ui/jetpack-compose/modifiers";
@@ -21,6 +22,7 @@ export function ProfileButton(props: IProfileButtonProps) {
 	return (
 		<Box
 			modifiers={[
+				padding(12, 0, 0, 0),
 				size(48, 48),
 				clip(Shapes.RoundedCorner(50)),
 				background(colorTheme.primaryContainer),
