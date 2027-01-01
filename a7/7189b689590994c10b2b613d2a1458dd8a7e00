@@ -1,0 +1,40 @@
+apps/mobile/src/utils/groupTasksByDay.ts
+  s_0363ddc9dc31e8::t_0f8f4169deb35f 1
+  s_0363ddc9dc31e8::t_c4a5e2ad8bd7ac 13
+apps/mobile/src/components/ScreenLayout.tsx
+  h_e494102df73193 5,22,39,49-50,53-54,64-65
+  s_0363ddc9dc31e8::t_ebeaf7f658a633 40-48,55-63
+apps/mobile/src/components/tasks/TaskList.tsx
+  s_0363ddc9dc31e8::t_97a2ccd595958e 63,66-67
+  h_e494102df73193 23-27,29,35-38,56-60,64-65,68-69
+  s_0363ddc9dc31e8::t_73b42dbaef1b78 31-34,39,61-62
+apps/mobile/src/app/protected/tabs/tasks/index.tsx
+  h_e494102df73193 2-4,6-7,14-15,20-31
+  s_0363ddc9dc31e8::t_d14c296aa9049f 35
+  s_0363ddc9dc31e8::t_e9bf2ef7b1cdf9 1,5,17-19,32
+shared/mobile-ui/src/android/components/ScreenHeader.tsx
+  h_e494102df73193 15-19,26-27,61-64,67-70
+apps/mobile/src/app/protected/completed-tasks/index.tsx
+  h_e494102df73193 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a77189b689590994c10b2b613d2a1458dd8a7e00",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_0363ddc9dc31e8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "82d63f07-863e-495c-97fe-87191613e0b4",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
