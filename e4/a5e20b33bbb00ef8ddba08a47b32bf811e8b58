@@ -1,0 +1,24 @@
+shared/mobile-ui/src/android/components/ProfileButton.tsx
+  s_29abc730aae205::t_77d7fdedef51f1 6,25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e4a5e20b33bbb00ef8ddba08a47b32bf811e8b58",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_29abc730aae205": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b7367241-ca35-4222-9f30-5293530684e5",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
