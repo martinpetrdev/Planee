@@ -1,4 +1,4 @@
-import { Box } from "@expo/ui/jetpack-compose";
+import { RNHostView } from "@expo/ui/jetpack-compose";
 import { size } from "@expo/ui/jetpack-compose/modifiers";
 import type { FC } from "react";
 import { View } from "react-native";
@@ -12,9 +12,10 @@ interface IIconWrapperProps {
 	size?: number;
 }
 
+// @ai/assisted(Claude Opus 5.6): Hosted the icon in RNHostView instead of a bare View in a Box
 export function IconWrapper(props: IIconWrapperProps) {
 	return (
-		<Box modifiers={[size(props.size ?? 16, props.size ?? 16)]}>
+		<RNHostView modifiers={[size(props.size ?? 16, props.size ?? 16)]}>
 			<View
 				pointerEvents="none"
 				style={{
@@ -24,6 +25,6 @@ export function IconWrapper(props: IIconWrapperProps) {
 			>
 				<props.icon color={props.color} size={props.size ?? 16} />
 			</View>
-		</Box>
+		</RNHostView>
 	);
 }
