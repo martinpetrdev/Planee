@@ -2,6 +2,7 @@ import { useAuth } from '@repo-shared/mobile-auth';
 import {
   FlexContainer,
   IconWrapper,
+  IScreenHeaderAction,
   ScreenHeader,
   ScreenShell,
   useColorTheme,
@@ -18,6 +19,7 @@ interface IScreenLayoutProps extends PropsWithChildren {
   /** Hides settings button and user profile, adds back button */
   isSubscreen?: boolean;
   gradient?: boolean;
+  trailingActions?: IScreenHeaderAction[];
 }
 
 export function ScreenLayout(props: IScreenLayoutProps) {
@@ -34,28 +36,33 @@ export function ScreenLayout(props: IScreenLayoutProps) {
               title={props.title}
               {...(props.isSubscreen
                 ? {
-                    leadingAction: {
-                      icon: (
-                        <IconWrapper
-                          icon={IconArrowLeft}
-                          color={colorTheme.primary}
-                          size={28}
-                        />
-                      ),
-                      onClick: () => router.back(),
-                    },
+                    leadingActions: [
+                      {
+                        icon: (
+                          <IconWrapper
+                            icon={IconArrowLeft}
+                            color={colorTheme.primary}
+                            size={28}
+                          />
+                        ),
+                        onClick: () => router.back(),
+                      },
+                    ],
                   }
                 : {
-                    trailingAction: {
-                      icon: (
-                        <IconWrapper
-                          icon={IconSettings}
-                          color={colorTheme.primary}
-                          size={28}
-                        />
-                      ),
-                      onClick: () => router.push('/protected/settings'),
-                    },
+                    trailingActions: [
+                      ...(props.trailingActions ?? []),
+                      {
+                        icon: (
+                          <IconWrapper
+                            icon={IconSettings}
+                            color={colorTheme.primary}
+                            size={28}
+                          />
+                        ),
+                        onClick: () => router.push('/protected/settings'),
+                      },
+                    ],
                     user: {
                       name: auth.userInfo?.name ?? '',
                       onAvatarClick: open,

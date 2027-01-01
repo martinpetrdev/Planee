@@ -20,10 +20,23 @@ import {
 import { UpdateTaskSheet } from '@/sheets/UpdateTaskSheet.tsx';
 import { groupTasksByDay } from '@/utils/groupTasksByDay.ts';
 
+interface ITaskListProps {
+  typeFilter: 'completed' | 'upcoming';
+  sorting: 'asc' | 'desc';
+}
+
 // @ai/assisted(Claude Opus 5.6): Flattened the day groups into header and task rows, so the grouped list still renders lazily.
-export function TaskList() {
+export function TaskList(props: ITaskListProps) {
   const repository = useReactiveRepository(TaskRepository);
-  const rows = useMemo(() => getRows(repository.data), [repository.data]);
+  const rows = useMemo(
+    () =>
+      getRows(
+        repository.data
+          .filter(filterTasks(props.typeFilter))
+          .sort(sortTasks(props.sorting)),
+      ),
+    [repository.data, props.typeFilter, props.sorting],
+  );
 
   // TODO: Add skeleton/spinner
   if (repository.isInitialLoading) return <Text>Loading...</Text>;
@@ -38,6 +51,20 @@ export function TaskList() {
       fadeBottom
     />
   );
+}
+
+function filterTasks(type: 'completed' | 'upcoming') {
+  return (task: ITaskRepositoryItem) => {
+    if (type === 'completed') return task.completedAt !== null;
+    if (type === 'upcoming') return task.completedAt === null; // TODO: Filter out overdue
+  };
+}
+
+// @ai/assisted(Claude Opus 5.6): Made the comparator return 0 for equal due dates, so tied tasks keep a stable order.
+function sortTasks(dateSorting: 'asc' | 'desc') {
+  return (a: ITaskRepositoryItem, b: ITaskRepositoryItem) =>
+    (Date.parse(a.dueDate) - Date.parse(b.dueDate)) *
+    (dateSorting === 'asc' ? 1 : -1);
 }
 
 type TaskListRow = { title: string } | ITaskItemProps;

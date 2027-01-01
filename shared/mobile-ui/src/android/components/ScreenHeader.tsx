@@ -12,20 +12,19 @@ import { Spacer } from "./base/Spacer.tsx";
 import { Text } from "./base/Text.tsx";
 import { ProfileButton } from "./ProfileButton.tsx";
 
+export interface IScreenHeaderAction {
+	icon: ReactNode;
+	onClick: () => void;
+}
+
 interface IScreenHeaderProps {
 	title: string;
 	user?: {
 		name: string;
 		onAvatarClick: () => void;
 	};
-	trailingAction?: {
-		icon: ReactNode;
-		onClick: () => void;
-	};
-	leadingAction?: {
-		icon: ReactNode;
-		onClick: () => void;
-	};
+	trailingActions?: IScreenHeaderAction[];
+	leadingActions?: IScreenHeaderAction[];
 }
 
 interface IActionButtonProps {
@@ -59,10 +58,16 @@ export function ScreenHeader(props: IScreenHeaderProps) {
 			paddingRight={16}
 			alignmentY={"center"}
 		>
-			{props.leadingAction && <ActionButton {...props.leadingAction} />}
+			{props.leadingActions?.map((action, i) => (
+				// biome-ignore lint/suspicious/noArrayIndexKey: this is not a problem here
+				<ActionButton key={i} {...action} />
+			))}
 			<Text typography="titleLarge">{props.title}</Text>
 			<Spacer />
-			{props.trailingAction && <ActionButton {...props.trailingAction} />}
+			{props.trailingActions?.map((action, i) => (
+				// biome-ignore lint/suspicious/noArrayIndexKey: this is not a problem here
+				<ActionButton key={i} {...action} />
+			))}
 			{props.user && (
 				<ProfileButton
 					name={props.user.name}
