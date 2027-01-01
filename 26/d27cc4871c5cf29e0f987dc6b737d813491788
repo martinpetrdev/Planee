@@ -1,0 +1,24 @@
+shared/mobile-ui/src/android/components/IconWrapper.tsx
+  s_fa3658913cf481::t_0a7f4d2ae2dcd0 1,15,18,28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "26d27cc4871c5cf29e0f987dc6b737d813491788",
+  "prompts": {},
+  "humans": {
+    "h_e494102df73193": {
+      "author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_fa3658913cf481": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "53b11f88-4d59-4470-9557-2bd403ca1f5d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Martin Petr <martinpetrnp@gmail.com>"
+    }
+  }
+}
